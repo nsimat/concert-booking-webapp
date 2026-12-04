@@ -7,8 +7,8 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Queries.GetBookingsList;
 
-public sealed class GetBookingsListQueryHandler(
-    ICurrentUser currentUser, 
+internal sealed class GetBookingsListQueryHandler(
+    ICurrentUserService currentUser, 
     IBookingRepository bookingRepository, 
     ICustomerRepository customerRepository,
     IMapper mapper)
@@ -17,7 +17,7 @@ public sealed class GetBookingsListQueryHandler(
     public async Task<Result<List<BookingListVm>>> Handle(GetBookingsListQuery request, CancellationToken cancellationToken)
     {
         // 1. Check if the current user is authenticated
-        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId, out var applicationUserId))
+        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
             return BookingErrors.NotAuthenticated;
         
         var customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);
