@@ -4,10 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ConcertBooking.WebApp.Persistence.Configurations;
 
-public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
+internal class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 {
     public void Configure(EntityTypeBuilder<Ticket> entity)
     {
+        entity.ToTable("Ticket");
         entity.HasKey(t => t.Id);
         entity.Property(t => t.TicketNumber)
             .IsRequired()
@@ -25,15 +26,17 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         entity.HasOne(t => t.Booking)
             .WithMany(b => b.Tickets)
             .HasForeignKey(t => t.BookingId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
 
         entity.HasOne(t => t.Concert)
             .WithMany(c => c.Tickets)
-            .HasForeignKey(t => t.ConcertId);
+            .HasForeignKey(t => t.ConcertId)
+            .OnDelete(DeleteBehavior.NoAction);
         
         entity.HasOne(t => t.Customer)
             .WithMany(c => c.Tickets)
-            .HasForeignKey(t => t.CustomerId);
+            .HasForeignKey(t => t.CustomerId)
+            .OnDelete(DeleteBehavior.NoAction);
         
         // insert seed data with HasData()
     }

@@ -4,10 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ConcertBooking.WebApp.Persistence.Configurations;
 
-public class ConcertConfiguration : IEntityTypeConfiguration<Concert>
+internal class ConcertConfiguration : IEntityTypeConfiguration<Concert>
 {
     public void Configure(EntityTypeBuilder<Concert> entity)
     {
+        entity.ToTable("Concert");
         entity.HasKey(c => c.Id);
         entity.Property(c => c.Title)
             .IsRequired()

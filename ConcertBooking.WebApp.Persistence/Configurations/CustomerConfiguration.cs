@@ -4,10 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ConcertBooking.WebApp.Persistence.Configurations;
 
-public class CustomerConfiguration : IEntityTypeConfiguration<Customer> 
+internal class CustomerConfiguration : IEntityTypeConfiguration<Customer> 
 {
     public void Configure(EntityTypeBuilder<Customer> entity)
     {
+        entity.ToTable("Customer");
         entity.Property(c => c.Id).ValueGeneratedNever(); // the ID comes from ApplicationUser entity
         entity.Property(c => c.FirstName)
             .IsRequired()
