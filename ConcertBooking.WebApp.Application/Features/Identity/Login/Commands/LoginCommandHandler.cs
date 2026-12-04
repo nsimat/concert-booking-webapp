@@ -4,9 +4,9 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Identity.Login.Commands;
 
-public class LoginCommandHandler(
+internal sealed class LoginCommandHandler(
     IIdentityService identityService) 
-    : IRequestHandler<LoginCommand, Result<TokenResponse>>
+    : IRequestHandler<LoginCommand, Result<AccessTokenResponse>>
 {
-    public async Task<Result<TokenResponse>> Handle(LoginCommand request, CancellationToken cancellationToken) => await identityService.LoginAsync(request.Email, request.Password, cancellationToken);
+    public async Task<Result<AccessTokenResponse>> Handle(LoginCommand request, CancellationToken cancellationToken) => await identityService.LoginAsync(request.Email, request.Password, cancellationToken);
 }
