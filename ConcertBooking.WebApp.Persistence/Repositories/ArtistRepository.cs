@@ -4,9 +4,7 @@ using ConcertBooking.WebApp.Persistence.Data;
 
 namespace ConcertBooking.WebApp.Persistence.Repositories;
 
-public class ArtistRepository : BaseRepository<Artist>, IArtistRepository
+public class ArtistRepository(ConcertBookingDbContext dbContext)
+    : BaseRepository<Artist>(dbContext), IArtistRepository
 {
-    public ArtistRepository(ConcertBookingDbContext dbContext) : base(dbContext)
-    {
-    }
 }
