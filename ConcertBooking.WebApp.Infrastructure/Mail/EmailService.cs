@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ConcertBooking.WebApp.Infrastructure.Mail;
 
-public class EmailService : IEmailService
+internal class EmailService : IEmailService
 {
     private readonly ILogger<EmailService> _logger;
 
