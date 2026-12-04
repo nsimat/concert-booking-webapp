@@ -11,11 +11,11 @@ using Microsoft.Extensions.Logging;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.CreateBooking;
 
-public sealed class CreateBookingCommandHandler(
+internal sealed class CreateBookingCommandHandler(
     IBookingRepository bookingRepository,
     IConcertRepository concertRepository,
     ICustomerRepository customerRepository,
-    ICurrentUser currentUser,
+    ICurrentUserService currentUser,
     IEmailService emailService,
     TimeProvider timeProvider,
     ILogger<CreateBookingCommandHandler> logger)
@@ -26,7 +26,7 @@ public sealed class CreateBookingCommandHandler(
         // Input validation (ConcertId not empty) has already been done by ValidationBehavior.
         
         // 1. Check if the current user is authenticated
-        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId, out var applicationUserId))
+        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
             return BookingErrors.NotAuthenticated;
         
         var customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);

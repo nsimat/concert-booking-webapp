@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.CreateBooking;
 
-public class CreateBookingCommandValidator : AbstractValidator<CreateBookingCommand>
+internal class CreateBookingCommandValidator : AbstractValidator<CreateBookingCommand>
 {
     public CreateBookingCommandValidator()
     {
