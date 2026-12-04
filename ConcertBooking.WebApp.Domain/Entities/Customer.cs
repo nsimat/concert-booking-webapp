@@ -3,6 +3,14 @@ using ConcertBooking.WebApp.Domain.Common;
 namespace ConcertBooking.WebApp.Domain.Entities;
 
 // One-to-many relationship with Booking: A customer (1) -----> (*) Bookings
+/// <summary>
+/// Represents a customer in the concert booking domain.
+/// </summary>
+/// <remarks>
+/// A customer is associated with an application user identifier and stores the customer's
+/// basic contact information. Customers can have multiple bookings and tickets, and the
+/// entity includes audit information inherited from the domain auditing base class.
+/// </remarks>
 public sealed class Customer : AuditableEntity
 {
     public string FirstName { get; private set; } = null!;
@@ -12,7 +20,12 @@ public sealed class Customer : AuditableEntity
 
     private Customer() { } // EF Core knows how to deal with
 
-    public Customer(Guid applicationUserId, string firstName, string lastName, string email, string? phoneNumber)
+    public Customer(
+        Guid applicationUserId, 
+        string firstName, 
+        string lastName, 
+        string email, 
+        string? phoneNumber)
     {
         Id = applicationUserId; // the same Guid ID than the ApplicationUser entity  
         FirstName = firstName;
