@@ -5,5 +5,5 @@ namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.DeleteBoo
 
 public class DeleteBookingCommand : IRequest<Result<Unit>>
 {
-    public Guid Id { get; set; }
+    public Guid Id { get; init; }
 }

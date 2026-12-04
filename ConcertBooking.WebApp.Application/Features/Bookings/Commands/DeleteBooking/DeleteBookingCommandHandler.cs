@@ -6,16 +6,16 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.DeleteBooking;
 
-public class DeleteBookingCommandHandler(
+internal class DeleteBookingCommandHandler(
     IBookingRepository bookingRepository,
     ICustomerRepository customerRepository,
-    ICurrentUser currentUser)
+    ICurrentUserService currentUser)
     : IRequestHandler<DeleteBookingCommand, Result<Unit>>
 {
     public async Task<Result<Unit>> Handle(DeleteBookingCommand request, CancellationToken cancellationToken)
     {
         // 1. check if the current user is authenticated and authorized to delete the booking i.e. the current user has to be the owner of the booking or an admin
-        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId, out var applicationUserId))
+        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
             return BookingErrors.NotAuthenticated;
         
         var customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);
