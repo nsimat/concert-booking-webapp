@@ -6,15 +6,15 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.CancelBooking;
 
-public sealed class CancelBookingCommandHandler(
+internal sealed class CancelBookingCommandHandler(
     IBookingRepository bookingRepository,
     ICustomerRepository customerRepository,
-    ICurrentUser currentUser)
+    ICurrentUserService currentUser)
     : IRequestHandler<CancelBookingCommand, Result<Unit>>
 {
     public async Task<Result<Unit>> Handle(CancelBookingCommand request, CancellationToken cancellationToken)
     {
-        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId, out var applicationUserId))
+        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
             return BookingErrors.NotAuthenticated;
 
         var customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);
