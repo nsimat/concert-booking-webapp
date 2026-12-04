@@ -6,10 +6,10 @@ namespace ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
 /// </summary>
 public interface ICurrentUser
 {
-    public string? UserId { get; }
+    public Guid? UserId { get; }
     public string? Email { get; }
     public bool IsAuthenticated { get; }
-    bool IsInRole(string role); // à revoir
+    bool IsInRole(string role); // Est-ce nécessaire ici ?
 }
 
 public static class Roles
