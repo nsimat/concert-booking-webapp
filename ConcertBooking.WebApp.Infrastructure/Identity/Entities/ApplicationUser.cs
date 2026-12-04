@@ -1,13 +1,9 @@
-using ConcertBooking.WebApp.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 
-namespace ConcertBooking.WebApp.Persistence.Identity;
+namespace ConcertBooking.WebApp.Infrastructure.Identity.Entities;
 
-public class ApplicationUser : IdentityUser<Guid> 
+internal sealed class ApplicationUser : IdentityUser<Guid> 
 {
-    public string UserName { get; set; } = string.Empty; // Déjà dans IdentityUser
-    public string PasswordHash { get; set; } = string.Empty; // Déjà dans IdentityUser
-    public ICollection<Role> Roles { get; set; } = new HashSet<Role>(); // à revoir, car des rôles sont déjà définis aussi dans le projet Application
-    public ICollection<RefreshToken> RefreshTokens { get; set; } = new HashSet<RefreshToken>();
+    public string? RefreshToken { get; set; }
+    public DateTimeOffset? RefreshTokenExpiryTime { get; set; }
 }
-// Rôle métier: Identify the customer and his rights on the show tickets.
