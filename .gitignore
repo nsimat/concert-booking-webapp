@@ -509,3 +509,9 @@ Desktop.ini
 ## Configuration locale sensible
 appsettings.Development.json
 appsettings.Local.json
+
+# EF Core / design-time build artifacts
+BuildHost-net472/
+BuildHost-netcore/
+**/BuildHost-net472/
+**/BuildHost-netcore/
