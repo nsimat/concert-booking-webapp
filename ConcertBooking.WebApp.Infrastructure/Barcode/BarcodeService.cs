@@ -4,7 +4,7 @@ using QRCoder.Core.Renderers;
 
 namespace ConcertBooking.WebApp.Infrastructure.Barcode;
 
-public class BarcodeService : IBarcodeService
+internal class BarcodeService : IBarcodeService
 {
     public Task<string> GenerateBarcodeAsync(string payload, CancellationToken cancellationToken)
     {
