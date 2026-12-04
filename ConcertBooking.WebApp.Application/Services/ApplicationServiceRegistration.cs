@@ -1,7 +1,5 @@
 using System.Reflection;
 using ConcertBooking.WebApp.Application.Behaviors;
-using ConcertBooking.WebApp.Application.Contracts.Persistence;
-using ConcertBooking.WebApp.Application.Features.Bookings.Commands.CreateBooking;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,7 +29,7 @@ public static class ApplicationServiceRegistration
         });
         
         // 3. Add FluentValidation validators
-        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly(), includeInternalTypes: true);
         
         // 4. Add validation pipeline behavior
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>)); // Redondance: already added in MediatR configuration above, but kept for clarity.

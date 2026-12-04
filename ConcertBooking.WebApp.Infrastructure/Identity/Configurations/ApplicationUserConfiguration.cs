@@ -1,20 +1,18 @@
-using ConcertBooking.WebApp.Domain.Entities;
-using ConcertBooking.WebApp.Persistence.Identity;
+using ConcertBooking.WebApp.Infrastructure.Identity.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace ConcertBooking.WebApp.Persistence.Configurations;
+namespace ConcertBooking.WebApp.Infrastructure.Identity.Configurations;
 
-public class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
+internal class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 {
     public void Configure(EntityTypeBuilder<ApplicationUser> entity)
     {
-        /*entity.HasKey(au => au.Id);
-        entity.Property(au => au.UserName)
-            .IsRequired()
-            .HasMaxLength(100);
-        entity.Property(au => au.Email)
-            .IsRequired()
-            .HasMaxLength(50);*/
+        entity.ToTable("ApplicationUser");
+        
+        entity.Property(u => u.RefreshToken)
+            .HasMaxLength(1024);
+        entity.Property(u => u.RefreshTokenExpiryTime)
+            .HasColumnType("datetimeoffset");
     }
 }
