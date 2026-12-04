@@ -7,7 +7,7 @@ using ConcertBooking.WebApp.Domain.Entities;
 
 namespace ConcertBooking.WebApp.Application.Mappings;
 
-public class MappingProfile : Profile
+internal class MappingProfile : Profile
 {
     public MappingProfile()
     {
