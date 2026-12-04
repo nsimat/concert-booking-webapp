@@ -7,11 +7,11 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.UpdateBooking;
 
-public class UpdateBookingCommandHandler(
+internal sealed class UpdateBookingCommandHandler(
     IBookingRepository bookingRepository,
     ICustomerRepository customerRepository,
     IConcertRepository concertRepository,
-    ICurrentUser currentUser,
+    ICurrentUserService currentUser,
     TimeProvider timeProvider)
     : IRequestHandler<UpdateBookingCommand, Result<Unit>>
 {
@@ -20,7 +20,7 @@ public class UpdateBookingCommandHandler(
         // Input validation (ConcertId not empty) has already been done by ValidationBehavior.
         
         // 1. Check if the current user is authenticated
-        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId, out var applicationUserId))
+        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
             return BookingErrors.NotAuthenticated;
         
         var customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);

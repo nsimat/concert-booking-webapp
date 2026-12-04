@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.UpdateBooking;
 
-public class UpdateBookingCommandValidator : AbstractValidator<UpdateBookingCommand>
+internal class UpdateBookingCommandValidator : AbstractValidator<UpdateBookingCommand>
 {
     public UpdateBookingCommandValidator()
     {
