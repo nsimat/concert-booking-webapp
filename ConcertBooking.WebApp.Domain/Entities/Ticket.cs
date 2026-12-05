@@ -16,14 +16,17 @@ public class Ticket : AuditableEntity
     public virtual Booking? Booking { get; set; }
     public Guid ConcertId { get; set; }
     public virtual Concert? Concert { get; set; }
-    public Guid CustomerId { get; set; } 
+    public Guid CustomerId { get; set; }
     public virtual Customer? Customer { get; set; }
-    
+
     // Business Core Logic
     public void Scan()// à revoir!!!
     {
         if(IsScanned)
+        {
             throw new InvalidOperationException("Ticket already scanned!");
+        }
+
         IsScanned = true;
     }
 }

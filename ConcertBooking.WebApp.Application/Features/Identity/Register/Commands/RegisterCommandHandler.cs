@@ -14,16 +14,20 @@ internal sealed class RegisterCommandHandler(
     : IRequestHandler<RegisterCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(RegisterCommand request, CancellationToken cancellationToken)
-    { 
+    {
         // 0. Check if the user already exists
-        var checkingResult = await identityService.CheckUserByEmailAsync(request.Email, cancellationToken);
+        Result<bool> checkingResult = await identityService.CheckUserByEmailAsync(request.Email, cancellationToken);
         if (checkingResult.IsFailure)
+        {
             return Error.Conflict("Auth.UserAlreadyExists", "User already exists.");
+        }
 
         // 1. Register the credentials of the new customer (in the Identity base)
-        var created = await identityService.RegisterAsync(request.Email, request.Password, cancellationToken);
+        Result<Guid> created = await identityService.RegisterAsync(request.Email, request.Password, cancellationToken);
         if(created.IsFailure)
+        {
             return created.Error;
+        }
 
         try
         {
@@ -33,7 +37,7 @@ internal sealed class RegisterCommandHandler(
 
             // 3. Add the new customer to the repository
             await customerRepository.AddAsync(customer, cancellationToken);
-            
+
             // 4. Return the ID of the new customer
             return customer.Id;
         }
@@ -43,9 +47,11 @@ internal sealed class RegisterCommandHandler(
             logger.LogError(ex, "Customer creation failed for user {UserId}; rolling back identity user.", created.Data);
             try
             {
-                var rollback = await identityService.DeleteUserAsync(created.Data, CancellationToken.None);
+                Result rollback = await identityService.DeleteUserAsync(created.Data, CancellationToken.None);
                 if (rollback.IsFailure)
+                {
                     logger.LogCritical("Rollback failed for user {UserId}: {Error}", created.Data, rollback.Error.Message);
+                }
             }
             catch (Exception rollbackEx)
             {

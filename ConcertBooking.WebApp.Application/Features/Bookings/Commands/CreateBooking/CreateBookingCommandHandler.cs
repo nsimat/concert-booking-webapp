@@ -24,26 +24,36 @@ internal sealed class CreateBookingCommandHandler(
     public async Task<Result<Guid>> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
     {
         // Input validation (ConcertId not empty) has already been done by ValidationBehavior.
-        
+
         // 1. Check if the current user is authenticated
         if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
+        {
             return BookingErrors.NotAuthenticated;
-        
-        var customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);
-        if (customer is null)
-            return BookingErrors.CustomerNotFound;
-        
-        // 2. Check the Business rules: Ensure the concert exists and is not in the past
-        var concert = await concertRepository.GetByIdAsync(request.ConcertId, cancellationToken);
-        if (concert is null)
-            return BookingErrors.ConcertNotFound(request.ConcertId);
-        
-        if(concert.Status != ConcertStatus.Scheduled)
-            return BookingErrors.ConcertNotBookable(concert.Id, concert.Status);
+        }
 
-        var now = timeProvider.GetUtcNow();
+        Customer? customer = await customerRepository.GetByApplicationUserIdAsync(applicationUserId, cancellationToken);
+        if (customer is null)
+        {
+            return BookingErrors.CustomerNotFound;
+        }
+
+        // 2. Check the Business rules: Ensure the concert exists and is not in the past
+        Concert? concert = await concertRepository.GetByIdAsync(request.ConcertId, cancellationToken);
+        if (concert is null)
+        {
+            return BookingErrors.ConcertNotFound(request.ConcertId);
+        }
+
+        if(concert.Status != ConcertStatus.Scheduled)
+        {
+            return BookingErrors.ConcertNotBookable(concert.Id, concert.Status);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
         if (concert.DateTime <= now)
+        {
             return BookingErrors.ConcertAlreadyTookPlace(concert.Id);
+        }
 
         // 3. Persistence: create a new booking and save it to the database
         var booking = new Booking
@@ -54,14 +64,14 @@ internal sealed class CreateBookingCommandHandler(
             Status = BookingStatus.Pending
         };
         booking = await bookingRepository.AddAsync(booking, cancellationToken);
-        
+
         // 4. Notification (using the principe of best effort: an email failure must not fail the booking creation)
         await NotifyCustomerAsync(customer, booking, cancellationToken);
-        
+
         // 5. Success: return the ID of the newly created booking
         return booking.Id;
     }
-    
+
     private async Task NotifyCustomerAsync(Customer customer, Booking booking, CancellationToken cancellationToken)
     {
         var email = new Email

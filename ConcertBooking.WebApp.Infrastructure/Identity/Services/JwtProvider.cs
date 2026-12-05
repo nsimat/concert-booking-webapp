@@ -19,16 +19,24 @@ internal sealed class JwtProvider(
     IConfiguration configuration,
     TimeProvider clock) : IJwtProvider
 {
-    public async Task<Result<string>> GenerateAccessTokenAsync(Guid userId, string email, IEnumerable<string> roles)
+    public async Task<Result<string>> GenerateAccessTokenAsync(
+        Guid userId,
+        string email,
+        IEnumerable<string> roles)
     {
-        var user = await userManager.FindByIdAsync(userId.ToString());
-        
+        ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
+
         if(user == null)
+        {
             return new Error(
-                "Auth.UserNotFound", 
-                $"User with ID '{userId}' not found.", ErrorType.NotFound);
-        
-        var expiresAt = clock.GetUtcNow().UtcDateTime.AddMinutes(Convert.ToDouble(configuration["Jwt:ExpiryInMinutes"] ?? "15", CultureInfo.InvariantCulture));
+                "Auth.UserNotFound",
+                $"User with ID '{userId}' not found.",
+                ErrorType.NotFound);
+        }
+
+        DateTime expiresAt = clock.GetUtcNow()
+            .UtcDateTime
+            .AddMinutes(Convert.ToDouble(configuration["Jwt:ExpiryInMinutes"] ?? "15", CultureInfo.InvariantCulture));
 
         List<Claim> claims =
         [
@@ -41,9 +49,10 @@ internal sealed class JwtProvider(
         ];
 
         var secret = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("JWT secret key is not configured.")));
-        
+
         var credentials = new SigningCredentials(secret, SecurityAlgorithms.HmacSha256);
-        var tokenDescriptor = new SecurityTokenDescriptor{
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
             Issuer = configuration["Jwt:Issuer"],
             Audience = configuration["Jwt:Audience"],
             Subject = new ClaimsIdentity(claims),
@@ -53,7 +62,7 @@ internal sealed class JwtProvider(
 
         var tokenHandler = new JsonWebTokenHandler();
         var jwt = tokenHandler.CreateToken(tokenDescriptor);
-        
+
         return jwt;
     }
 
@@ -78,15 +87,22 @@ internal sealed class JwtProvider(
             ValidIssuer = configuration["Jwt:Issuer"],
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"]!)),
-            ValidateLifetime = false // ⚠️ Important : Get claims from an expired token to refresh it.
+            ValidateLifetime = false // ⚠️ Important: Get claims from an expired token to refresh it.
         };
-        
+
         var tokenHandler = new JsonWebTokenHandler();
-        
-        var result = await tokenHandler.ValidateTokenAsync(token, tokenValidationParameters);
-        
-        if (!result.IsValid || result.SecurityToken is not JwtSecurityToken jwtSecurityToken || !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
-            return new Error("Auth.InvalidToken", "Invalid token.", ErrorType.Unauthorized);// convertir en Error pour le retour de l'API
+
+        TokenValidationResult result = await tokenHandler.ValidateTokenAsync(token, tokenValidationParameters);
+
+        if (!result.IsValid ||
+            result.SecurityToken is not JwtSecurityToken jwtSecurityToken ||
+            !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
+        {
+            return new Error(
+                "Auth.InvalidToken",
+                "Invalid token.",
+                ErrorType.Unauthorized);
+        }
 
         return new ClaimsPrincipal(result.ClaimsIdentity);
     }
@@ -95,22 +111,27 @@ internal sealed class JwtProvider(
     public async Task<Result> Revoke(string refreshToken) // string accessToken
     {
         // Find the user associated with this token (even if the Access Token is already expired)
-        var user = userManager.Users.FirstOrDefault(u => u.RefreshToken == refreshToken);
+        ApplicationUser? user = userManager.Users.FirstOrDefault(u => u.RefreshToken == refreshToken);
         if(user is null)
-            return new Error("Auth.UserNotFound", "User not Found when revoking token", ErrorType.NotFound);
-            
+        {
+            return new Error(
+                "Auth.UserNotFound",
+                "User not Found when revoking token",
+                ErrorType.NotFound);
+        }
+
         user.RefreshToken = null;
         user.RefreshTokenExpiryTime = clock.GetUtcNow();
         await userManager.UpdateAsync(user);
-        
+
         // Return a successful result indicating that the refresh token has been revoked.
         return Result.Success();
-        
+
         //var principalResult = await GetPrincipalFromExpiredTokenAsync(accessToken);
         /*var userId = principalResult.Data.FindFirstValue(ClaimTypes.NameIdentifier);
         if(userId is null)
             return new Error("Auth.UserIdNotFound", "User ID not found when revoking token.", ErrorType.Unauthorized);
-        
+
         var user = await userManager.FindByIdAsync(userId);
         if(user is null)
             return new Error("Auth.UserNotFound", "User not Found when revoking token", ErrorType.NotFound);
@@ -118,7 +139,7 @@ internal sealed class JwtProvider(
         user.RefreshToken = null;
         user.RefreshTokenExpiryTime = null;
         await userManager.UpdateAsync(user);
-        
+
         // Return a successful result indicating that the refresh token has been revoked.
         return Result.Success();*/
     }

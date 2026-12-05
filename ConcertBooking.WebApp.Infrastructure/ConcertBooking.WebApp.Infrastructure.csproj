@@ -1,54 +1,19 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">    
 
-    <PropertyGroup>
-        <TargetFramework>net11.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
-
-    <ItemGroup>
-      <PackageReference Include="Humanizer.Core" Version="3.0.10" />
-      <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
-      <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
-      <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.0" />
-      <PackageReference Include="Microsoft.Build.Framework" Version="18.12.2" />
-      <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    <ItemGroup>      
+      <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+      <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" >
+           <PrivateAssets>all</PrivateAssets>
+           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.12.0" />
-      <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-      <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
-      <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.12.0" />
-      <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" >
+           <PrivateAssets>all</PrivateAssets>
+           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      </PackageReference>
-      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-      <PackageReference Include="Microsoft.Extensions.ObjectPool" Version="11.0.0" />
-      <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.25.0" />
-      <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
-      <PackageReference Include="Microsoft.IdentityModel.Logging" Version="8.25.0" />
-      <PackageReference Include="Microsoft.IdentityModel.Protocols" Version="8.25.0" />
-      <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
-      <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
-      <PackageReference Include="QRCoder.Core" Version="2.0.2" />
-      <PackageReference Include="SkiaSharp" Version="4.159.0" />
-      <PackageReference Include="System.CodeDom" Version="11.0.0" />
-      <PackageReference Include="System.Composition" Version="11.0.0" />
-      <PackageReference Include="System.Composition.Convention" Version="11.0.0" />
-      <PackageReference Include="System.Composition.TypedParts" Version="11.0.0" />
-      <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
-      <PackageReference Include="System.Diagnostics.EventLog" Version="11.0.0" />
-      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-      <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
-      <PackageReference Include="System.Threading.RateLimiting" Version="11.0.0" />
+      <PackageReference Include="System.Security.Cryptography.Pkcs"/>           
+      <PackageReference Include="QRCoder.Core" />      
     </ItemGroup>
 
     <ItemGroup>

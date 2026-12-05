@@ -11,14 +11,17 @@ public class Result
 
     private Result(bool isSuccess, Error error)
     {
-        if(isSuccess && error != Error.None)
-            throw new InvalidOperationException("A successful result cannot have an error!");
-        
-        if(!isSuccess && error == Error.None)
-            throw new InvalidOperationException("A failed result must have an error!");
-
-        IsSuccess = isSuccess;
-        Error = error ?? throw new ArgumentNullException(nameof(error));
+        switch (isSuccess)
+        {
+            case true when error != Error.None:
+                throw new InvalidOperationException("A successful result cannot have an error!");
+            case false when error == Error.None:
+                throw new InvalidOperationException("A failed result must have an error!");
+            default:
+                IsSuccess = isSuccess;
+                Error = error ?? throw new ArgumentNullException(nameof(error));
+                break;
+        }
     }
 
     /// <summary>
@@ -27,10 +30,7 @@ public class Result
     /// <returns>
     /// A <see cref="Result"/> instance representing a successful operation with no associated error.
     /// </returns>
-    public static Result Success()
-    {
-        return new Result(true, Error.None);
-    }
+    public static Result Success() => new(true, Error.None);
 
     /// <summary>
     /// Creates a failed result indicating that an operation did not succeed due to a specific error.
@@ -45,12 +45,13 @@ public class Result
     public static Result Failure(Error error)
     {
         if (string.IsNullOrEmpty(error.Code))
+        {
             throw new ArgumentException("Error code invalid!", nameof(error));
-        
-        if(string.IsNullOrWhiteSpace(error.Message))
-            throw new ArgumentException("Error message invalid!", nameof(error));
+        }
 
-        return new Result(false, error);
+        return string.IsNullOrWhiteSpace(error.Message)
+            ? throw new ArgumentException("Error message invalid!", nameof(error))
+            : new Result(false, error);
     }
 
     /// <summary>
@@ -58,10 +59,7 @@ public class Result
     /// </summary>
     /// <param name="error">The <see cref="Error"/> instance to be converted into a failure result.</param>
     /// <returns>A <see cref="Result"/> representing the failure outcome associated with the given <see cref="Error"/>.</returns>
-    public static implicit operator Result(Error error)
-    {
-        return Failure(error);
-    }
+    public static implicit operator Result(Error error) => Failure(error);
 
     /// <summary>
     /// Defines an implicit conversion from an <see cref="Exception"/> to a <see cref="Result"/>.
@@ -70,11 +68,8 @@ public class Result
     /// <returns>
     /// A <see cref="Result"/> instance representing a failed operation with an error based on the provided exception.
     /// </returns>
-    public static implicit operator Result(Exception exception)
-    {
-        return Failure(Error.Exception);
-    }
-    
+    public static implicit operator Result(Exception exception) => Failure(Error.Exception);
+
     public TOut Match<TOut>(Func<TOut> onSuccess, Func<Error, TOut> onFailure)
         => IsSuccess ? onSuccess() : onFailure(Error);
 }
@@ -107,7 +102,7 @@ public class Result<TResult>
     public static Result<TResult> Success(TResult data)
     {
         return data is null
-            ? new Result<TResult>(false, Error.Null) 
+            ? new Result<TResult>(false, Error.Null)
             : new Result<TResult>(true, Error.None, data);
     }
 
@@ -122,10 +117,12 @@ public class Result<TResult>
     public static Result<TResult> Failure(Error error)
     {
         if (string.IsNullOrEmpty(error.Code))
+        {
             throw new ArgumentException("Error code invalid!", nameof(error));
+        }
 
-        return string.IsNullOrWhiteSpace(error.Message) 
-            ? throw new ArgumentException("Error message invalid!", nameof(error)) 
+        return string.IsNullOrWhiteSpace(error.Message)
+            ? throw new ArgumentException("Error message invalid!", nameof(error))
             : new Result<TResult>(false, error);
     }
 
@@ -137,10 +134,7 @@ public class Result<TResult>
     /// <returns>
     /// A failure <see cref="Result{TResult}"/> instance encapsulating the given error.
     /// </returns>
-    public static implicit operator Result<TResult>(Error error)
-    {
-        return Failure(error);
-    }
+    public static implicit operator Result<TResult>(Error error) => Failure(error);
 
     /// <summary>
     /// Allows an implicit conversion from an <see cref="Exception"/> to a failure <see cref="Result{TResult}"/>
@@ -150,10 +144,7 @@ public class Result<TResult>
     /// <returns>
     /// A <see cref="Result{TResult}"/> representing a failed operation, with the associated error set to a predefined exception error.
     /// </returns>
-    public static implicit operator Result<TResult>(Exception exception)
-    {
-        return Failure(Error.Exception);
-    }
+    public static implicit operator Result<TResult>(Exception exception) => Failure(Error.Exception);
 
     /// <summary>
     /// Implicitly converts a data instance of type <typeparamref name="TResult"/> into a successful <see cref="Result{TResult}"/>.
@@ -163,11 +154,8 @@ public class Result<TResult>
     /// A <see cref="Result{TResult}"/> instance representing a successful operation containing the provided data,
     /// or a failure result if the data is null.
     /// </returns>
-    public static implicit operator Result<TResult>(TResult data)
-    {
-        return Success(data);
-    }
-    
+    public static implicit operator Result<TResult>(TResult data) => Success(data);
+
     /// <summary>
     /// Transforms the result of an operation into a specified output type based on its success or failure.
     /// </summary>
@@ -177,8 +165,6 @@ public class Result<TResult>
     /// <returns>
     /// The transformed value of type <typeparamref name="TOut"/>, as determined by either the success or failure function.
     /// </returns>
-    public TOut Match<TOut>(Func<TResult, TOut> onSuccess, Func<Error, TOut> onFailure)
-    {
-        return IsSuccess ? onSuccess(Data) : onFailure(Error);
-    }
+    public TOut Match<TOut>(Func<TResult, TOut> onSuccess, Func<Error, TOut> onFailure) =>
+        IsSuccess ? onSuccess(Data) : onFailure(Error);
 }

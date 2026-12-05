@@ -7,7 +7,7 @@ namespace ConcertBooking.WebApp.Domain.Entities;
 public sealed class Booking : AuditableEntity
 {
     public const decimal TaxRate = 0.06m;
-    
+
     public static readonly TimeSpan PaymentWindow = TimeSpan.FromMinutes(15); // 15 minutes expiration time
     public Guid ConcertId { get; set; }
     public Concert Concert { get; set; } = null!;
@@ -16,12 +16,12 @@ public sealed class Booking : AuditableEntity
     public DateTimeOffset BookedAt { get; set; }
     public BookingStatus Status { get; set; }
     public int SeatsReserved { get; set; }
-    
+
     public string? CancellationReason { get; set; } // Reason for cancellation, if applicable
     public string? RefundTransactionId { get; set; } // Transaction ID for the refund, if applicable
-    
+
     public ICollection<Ticket> Tickets { get; private set; } = new HashSet<Ticket>();
-    
+
     // Core Business Logic
     public decimal TotalPrice => Tickets.Sum(t => t.Price);
 
@@ -45,7 +45,9 @@ public sealed class Booking : AuditableEntity
     private bool IsPaymentWindowElapsed(DateTimeOffset currentTime)
     {
         if (!IsWaitingPayment)
+        {
             return false;
+        }
 
         return currentTime >= BookedAt + PaymentWindow;
     }
@@ -62,14 +64,20 @@ public sealed class Booking : AuditableEntity
     public Result AddTicket(string seatNumber, decimal price, string qrCode = "")
     {
         if (Status != BookingStatus.Pending)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "add a ticket to");
-        
+        }
+
         if(price <= 0)
+        {
             return BookingDomainErrors.InvalidPrice;
-        
+        }
+
         if(Tickets.Any(t => t.SeatNumber == seatNumber))
+        {
             return BookingDomainErrors.SeatAlreadyAdded(seatNumber);
-        
+        }
+
         Tickets.Add(new Ticket
         {
             ConcertId = this.ConcertId,
@@ -80,7 +88,7 @@ public sealed class Booking : AuditableEntity
             TicketNumber = qrCode // Generate a QRCode or unique ticket number based on booking and concert details
         });
         SeatsReserved = Tickets.Count;
-        
+
         return Result.Success();
     }
 
@@ -96,18 +104,24 @@ public sealed class Booking : AuditableEntity
     public Result ChangeConcert(Guid concertId, DateTimeOffset concertDateTime, DateTimeOffset currentTime) // à revoir
     {
         if (Status != BookingStatus.Pending)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "change the concert of");
-        
+        }
+
         if (concertDateTime <= currentTime)
+        {
             return BookingDomainErrors.ConcertInThePast;
+        }
 
         if (Tickets.Count != 0)
+        {
             return BookingDomainErrors.HasTickets;
-        
+        }
+
         ConcertId = concertId;
         return Result.Success();
     }
-    
+
     // Pending | PaymentFailed → Confirmed
     /// <summary>
     /// Confirms the payment for this booking when it is awaiting payment, within the allowed payment window, and has at least one ticket.
@@ -119,18 +133,24 @@ public sealed class Booking : AuditableEntity
     public Result ConfirmPayment(DateTimeOffset currentTime) //à revoir!!!
     {
         if (!IsWaitingPayment)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "confirm the payment of");
-        
+        }
+
         if (IsPaymentWindowElapsed(currentTime))
+        {
             return BookingDomainErrors.PaymentWindowElapsed;
-            
+        }
+
         if (Tickets.Count == 0)
+        {
             return BookingDomainErrors.NoTickets;
+        }
 
         Status = BookingStatus.Confirmed;
         return Result.Success();
     }
-    
+
     // Pending → PaymentFailed (the customer may retry within the window)
     /// <summary>
     /// Marks the booking as payment-failed when it is currently pending.
@@ -141,12 +161,14 @@ public sealed class Booking : AuditableEntity
     public Result MarkPaymentFailed()
     {
         if (Status != BookingStatus.Pending)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "mark as payment-failed");
+        }
 
         Status = BookingStatus.PaymentFailed;
         return Result.Success();
     }
-    
+
     // Pending | PaymentFailed → Expired, only once the window has elapsed
     /// <summary>
     /// Expires the booking when it is awaiting payment and its payment window has elapsed.
@@ -158,16 +180,20 @@ public sealed class Booking : AuditableEntity
     public Result Expire(DateTimeOffset currentTime) // à revoir
     {
         if (!IsWaitingPayment)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "expire");
-        
+        }
+
         if (!IsPaymentWindowElapsed(currentTime))
+        {
             return BookingDomainErrors.PaymentWindowNotElapsed;
-        
+        }
+
         Status = BookingStatus.Expired;
-        
+
         return Result.Success();
     }
-    
+
     // Pending | PaymentFailed → Canceled (nothing was paid)
     /// <summary>
     /// Cancels this booking when it is still awaiting payment.
@@ -178,13 +204,15 @@ public sealed class Booking : AuditableEntity
     public Result Cancel()
     {
         if (!IsWaitingPayment)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "cancel");
+        }
 
         Status = BookingStatus.Canceled;
-        
+
         return Result.Success();
     }
-    
+
     // Confirmed → Refunded
     /// <summary>
     /// Refunds this booking when it is in the confirmed state.
@@ -195,12 +223,14 @@ public sealed class Booking : AuditableEntity
     public Result Refund()
     {
         if (Status != BookingStatus.Confirmed)
+        {
             return BookingDomainErrors.InvalidStatus(Status, "refund");
-        
+        }
+
         Status = BookingStatus.Refunded;
         return Result.Success();
     } //public bool IsPaid => Status == BookingStatus.Paid; // on paie le booking qui génère un ticket
-    
+
     // Only bookings that are no longer active and were never paid can be deleted
     /// <summary>
     /// Ensures that the booking is in a status that allows deletion.
