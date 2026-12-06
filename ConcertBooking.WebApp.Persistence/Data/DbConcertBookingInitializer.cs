@@ -51,7 +51,7 @@ public static class DbConcertBookingInitializer
                 {
                     Id = venueId,
                     Name = "Grand Arena of Brussels",
-                    Address = "123 Main Street, Cityville",
+                    Address = "123 Main Street, CityVille",
                     SeatCapacity = 1000
                 });
 
@@ -65,7 +65,7 @@ public static class DbConcertBookingInitializer
                 {
                     Id = concertId1,
                     Title = "Rock Concert",
-                    DateTime = new DateTime(2027, 6, 15),
+                    DateTime = new DateTimeOffset(2027, 6, 15, 0, 0, 0, TimeSpan.Zero),
                     VenueId = venueId,
                     AvailableSeats = 1000,
                     ArtistId = artistId1
@@ -74,7 +74,7 @@ public static class DbConcertBookingInitializer
                 {
                     Id = concertId2,
                     Title = "Jazz Night",
-                    DateTime = new DateTime(2027, 5, 20),
+                    DateTime = new DateTimeOffset(2027, 5, 20, 0, 0, 0, TimeSpan.Zero),
                     VenueId = venueId,
                     AvailableSeats = 500,
                     ArtistId = artistId2
