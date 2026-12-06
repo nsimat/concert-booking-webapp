@@ -14,7 +14,15 @@ public static class DbConcertBookingInitializer
         var concertId1 = Guid.Parse("a21e958c-1a1f-48dc-b171-48387fcfe001");
         var concertId2 = Guid.Parse("71160060-2088-4333-aa24-d0a148f6e451");
         var venueId = Guid.Parse("eae20c40-793a-40eb-8e24-8dda247302dc");
-        var ticketId = Guid.Parse("5270ded3-95e3-4246-bad1-ba5c0f110044");
+        var customerId = Guid.Parse("9d513e5a-c9d3-43ee-8d3e-e4595bff39f7");
+
+        if (!await context.Customers.AnyAsync(cancellationToken))
+        {
+            context.Customers.AddRange(
+                new Customer(customerId, "John", "Doe", "testuser@goldenbookevent.art",null));
+
+            await context.SaveChangesAsync(cancellationToken);
+        }
 
 
         if (!await context.Artists.AnyAsync(cancellationToken))
