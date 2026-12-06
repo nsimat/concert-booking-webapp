@@ -21,14 +21,17 @@ internal sealed class IdentityService(
     TimeProvider clock,
     IHttpContextAccessor httpContextAccessor) : IIdentityService
 {
-    private const string RefreshTokenCookieName = "RefreshToken";
+    private const string _refreshTokenCookieName = "refreshToken";
 
-    private static readonly Error InvalidCredentials = new Error("Auth.InvalidCredentials", "Email or password is invalid.", ErrorType.Unauthorized);
+    private static readonly Error _invalidCredentials = new Error(
+        "Auth.InvalidCredentials",
+        "Email or password is invalid.",
+        ErrorType.Unauthorized);
 
     //1
     public async Task<Result<bool>> CheckUserByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
-        var user = await userManager.FindByEmailAsync(email);
+        ApplicationUser? user = await userManager.FindByEmailAsync(email);
         return user != null;
     }
 
@@ -79,7 +82,7 @@ internal sealed class IdentityService(
         ApplicationUser? user = await userManager.FindByEmailAsync(email);
         if(user is null || !await userManager.CheckPasswordAsync(user, password))
         {
-            return InvalidCredentials;
+            return _invalidCredentials;
         }
 
         return await IssueTokensAsync(user);
@@ -108,7 +111,7 @@ internal sealed class IdentityService(
     public async Task<Result<AccessTokenResponse>> RefreshAsync(string accessToken, CancellationToken cancellationToken = default)
     {
         // Automatic reading of the refresh token from the secure, HttpOnly cookie
-        var refreshToken = httpContextAccessor.HttpContext?.Request.Cookies[RefreshTokenCookieName];
+        var refreshToken = httpContextAccessor.HttpContext?.Request.Cookies[_refreshTokenCookieName];
         if (string.IsNullOrEmpty(refreshToken))
         {
             return new Error("Auth.MissingRefreshToken", "Missing refresh token", ErrorType.Unauthorized);
@@ -184,7 +187,7 @@ internal sealed class IdentityService(
 
         // 2. Browser-side cookie deletion (passing the exact same options)
         HttpResponse? response = httpContextAccessor.HttpContext?.Response;
-        response?.Cookies.Delete(RefreshTokenCookieName);
+        response?.Cookies.Delete(_refreshTokenCookieName);
         return Result.Success();
     }
 
@@ -196,11 +199,12 @@ internal sealed class IdentityService(
             HttpOnly = true, // Prevents JavaScript access to the cookie, mitigating XSS attacks
             Secure = true,   // Ensures the cookie is sent only over HTTPS
             SameSite = SameSiteMode.Strict, // Prevents the cookie from being sent with cross-site requests, mitigating CSRF attacks
+            Path = "/", // Set the path for the cookie
             Expires = expiresAt.UtcDateTime
         };
         // Assuming you have access to the HttpContext, you can set the cookie like this:
         HttpResponse? response = httpContextAccessor.HttpContext?.Response;
-        response?.Cookies.Append(RefreshTokenCookieName, token, cookieOptions);
+        response?.Cookies.Append(_refreshTokenCookieName, token, cookieOptions);
     }
 
     private static Error ToError(string code, IdentityResult result, ErrorType type) =>
