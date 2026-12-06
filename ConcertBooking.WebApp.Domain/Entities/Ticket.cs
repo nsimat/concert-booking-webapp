@@ -6,18 +6,18 @@ namespace ConcertBooking.WebApp.Domain.Entities;
 // Ticket: (1) -----> (1): Booking
 // Ticket: (1) -----> (1): Concert
 // Ticket: (1) -----> (1): ApplicationUser
-public class Ticket : AuditableEntity
+public sealed class Ticket : AuditableEntity
 {
     public string TicketNumber { get; set; } = string.Empty; // Unique QR Code
     public string SeatNumber { get; set; } = string.Empty;
     public decimal Price { get; set; }
     public bool IsScanned { get; set; }
     public Guid BookingId { get; set; }
-    public virtual Booking? Booking { get; set; }
+    public Booking? Booking { get; set; }
     public Guid ConcertId { get; set; }
-    public virtual Concert? Concert { get; set; }
+    public Concert? Concert { get; set; }
     public Guid CustomerId { get; set; }
-    public virtual Customer? Customer { get; set; }
+    public Customer? Customer { get; set; }
 
     // Business Core Logic
     public void Scan()// à revoir!!!
