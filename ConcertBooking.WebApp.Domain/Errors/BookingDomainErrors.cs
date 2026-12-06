@@ -28,7 +28,7 @@ public static class BookingDomainErrors
     /// <returns>An error describing the validation failure.</returns>
     public static Error NoTickets =>
         Error.Validation("Booking.NoTickets", "A booking cannot be confirmed without at least one ticket.");
-    
+
     public static Error InvalidPrice =>
         Error.Validation($"Booking.InvalidPrice", $"The price of the ticket must be greater than zero.");
 
@@ -52,11 +52,19 @@ public static class BookingDomainErrors
     /// <returns>An error describing the restriction.</returns>
     public static Error HasTickets =>
         Error.Conflict("Booking.HasTickets", "Cannot change the concert of a booking that already has tickets.");
-    
+
+    /// <summary>
+    /// Gets a conflict error indicating that a booking cannot be moved to a concert that has already taken place.
+    /// </summary>
+    /// <returns>An error describing the invalid concert change.</returns>
     public static Error ConcertInThePast =>
         Error.Conflict("Booking.ConcertInThePast", "Cannot move a booking to a concert that has already taken place.");
-    
+
+    /// <summary>
+    /// Gets a conflict error indicating that a seat has already been added to the booking.
+    /// </summary>
+    /// <param name="seatNumber">The seat number that is already occupied.</param>
+    /// <returns>An error describing the seat conflict.</returns>
     public static Error SeatAlreadyAdded(string seatNumber) =>
         Error.Conflict($"Booking.SeatAlreadyAdded", $"Seat {seatNumber} is already occupied.");
-    
 }
