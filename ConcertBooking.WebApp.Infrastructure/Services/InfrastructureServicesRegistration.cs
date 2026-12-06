@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Messaging;
@@ -20,7 +21,7 @@ namespace ConcertBooking.WebApp.Infrastructure.Services;
 public static class InfrastructureServicesRegistration
 {
     public static IServiceCollection AddInfrastructureServices(
-        this IServiceCollection services, 
+        this IServiceCollection services,
         IConfiguration configuration)
     {
         services.AddDbContext<AppIdentityDbContext>((serviceProvider, options) =>
@@ -40,7 +41,7 @@ public static class InfrastructureServicesRegistration
                         .GetResult();
                 });
         });
-        
+
         // 1. Identity configuration
         services.AddIdentityCore<ApplicationUser>(options =>
         {
@@ -51,7 +52,7 @@ public static class InfrastructureServicesRegistration
         .AddRoles<IdentityRole<Guid>>()
         .AddEntityFrameworkStores<AppIdentityDbContext>()
         .AddDefaultTokenProviders();
-        
+
         // 2. Configure JWT authentication
         services.AddAuthentication(options =>
         {
@@ -72,10 +73,11 @@ public static class InfrastructureServicesRegistration
                 ValidIssuer = configuration["Jwt:Issuer"],
                 ValidAudience = configuration["Jwt:Audience"],
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"]!)),
-                RoleClaimType = "role" // Ensure that the role claim type is set to "role" to match the claims in the JWT
+                RoleClaimType = ClaimTypes.Role, // Ensure that the role claim type is set to "role" to match the claims in the JWT
+                NameClaimType = ClaimTypes.Name // Ensure that the name claim type is set to "name" to match the claims in the JWT
             };
         });
-        
+
         // 3. Configure CORS policy to allow HttpOnly cookies from the frontend application
         services.AddCors(options =>
         {
