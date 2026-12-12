@@ -10,12 +10,16 @@ internal class BookingConfiguration : IEntityTypeConfiguration<Booking>
     {
         entity.ToTable("Booking");
         entity.HasKey(b => b.Id);
-        entity.Property(b => b.BookedAt)
+        entity.Property(b => b.BookingDate)
+            .IsRequired();
+        entity.Property(b => b.ConcertId)
+            .IsRequired();
+        entity.Property(b => b.CustomerId)
             .IsRequired();
         entity.Property(b => b.Status)
             .HasConversion<string>()
             .IsRequired();
-        
+
         entity.HasOne(b => b.Concert)
             .WithMany(b => b.Bookings)
             .HasForeignKey(b => b.ConcertId);
@@ -27,7 +31,7 @@ internal class BookingConfiguration : IEntityTypeConfiguration<Booking>
         entity.HasMany(b => b.Tickets)
             .WithOne(t => t.Booking)
             .HasForeignKey(t => t.BookingId);
-        
+
         // insert seed date with HasData()
     }
 }
