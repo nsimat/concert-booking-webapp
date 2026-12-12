@@ -13,7 +13,7 @@ public sealed class Booking : AuditableEntity
     public Concert Concert { get; set; } = null!;
     public Guid CustomerId { get; set; }
     public Customer Customer { get; set; } = null!;
-    public DateTimeOffset BookedAt { get; set; }
+    public DateTimeOffset BookingDate { get; set; }
     public BookingStatus Status { get; set; }
     public int SeatsReserved { get; set; }
 
@@ -49,7 +49,7 @@ public sealed class Booking : AuditableEntity
             return false;
         }
 
-        return currentTime >= BookedAt + PaymentWindow;
+        return currentTime >= BookingDate + PaymentWindow;
     }
 
     /// <summary>

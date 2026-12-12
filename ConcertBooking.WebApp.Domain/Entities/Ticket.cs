@@ -11,9 +11,10 @@ public sealed class Ticket : AuditableEntity
     public string TicketNumber { get; set; } = string.Empty; // Unique QR Code
     public string SeatNumber { get; set; } = string.Empty;
     public decimal Price { get; set; }
-    public bool IsScanned { get; set; }
-    public Guid BookingId { get; set; }
-    public Booking? Booking { get; set; }
+    public bool IsBooked { get; set; }
+    public bool IsScanned { get; set; } // To indicate if the ticket has been scanned for entry
+    public Guid? BookingId { get; set; }
+    public Booking Booking { get; set; } = null!;
     public Guid ConcertId { get; set; }
     public Concert? Concert { get; set; }
     public Guid CustomerId { get; set; }
