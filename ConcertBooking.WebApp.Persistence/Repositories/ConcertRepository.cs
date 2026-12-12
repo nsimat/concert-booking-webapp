@@ -4,9 +4,8 @@ using ConcertBooking.WebApp.Persistence.Data;
 
 namespace ConcertBooking.WebApp.Persistence.Repositories;
 
-public class ConcertRepository : BaseRepository<Concert>, IConcertRepository
+public class ConcertRepository(ConcertBookingDbContext dbContext)
+    : BaseRepository<Concert>(dbContext), IConcertRepository
 {
-    public ConcertRepository(ConcertBookingDbContext dbContext) : base(dbContext)
-    {
-    }
+    public void UpdateConcert(Concert concert) => DbContext.Concerts.Update(concert).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
 }
