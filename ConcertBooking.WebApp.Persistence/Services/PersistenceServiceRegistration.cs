@@ -28,15 +28,16 @@ public static class PersistenceServiceRegistration
                         .GetAwaiter()
                         .GetResult();
             }));
-        
+
         services.AddScoped(typeof(IAsyncRepository<>), typeof(BaseRepository<>));
-        
+
         services.AddScoped<IArtistRepository, ArtistRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IConcertRepository, ConcertRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<IVenueRepository, VenueRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
