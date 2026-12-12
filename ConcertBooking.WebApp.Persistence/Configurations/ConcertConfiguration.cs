@@ -25,20 +25,22 @@ internal class ConcertConfiguration : IEntityTypeConfiguration<Concert>
 
         entity.HasOne(c => c.Venue)
             .WithMany(v => v.Concerts)
-            .HasForeignKey(c => c.VenueId);
+            .HasForeignKey(c => c.VenueId)
+            .IsRequired();
 
         entity.HasOne(c => c.Artist)
             .WithMany(a => a.Concerts)
-            .HasForeignKey(c => c.ArtistId);
+            .HasForeignKey(c => c.ArtistId)
+            .IsRequired();
 
         entity.HasMany(c => c.Bookings)
             .WithOne(b => b.Concert)
             .HasForeignKey(b => b.ConcertId);
-        
+
         entity.HasMany(c => c.Tickets)
             .WithOne(t => t.Concert)
             .HasForeignKey(t => t.ConcertId);
-        
+
         // insert seed data with HasData()
     }
 }
