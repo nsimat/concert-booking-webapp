@@ -19,6 +19,9 @@ internal class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         entity.Property(t => t.Price)
             .IsRequired()
             .HasColumnType("decimal(18,2)");//à revoir!!!
+        entity.Property(t => t.IsBooked)
+            .IsRequired()
+            .HasDefaultValue(false);
         entity.Property(t => t.IsScanned)
             .IsRequired()
             .HasDefaultValue(false);
@@ -32,12 +35,12 @@ internal class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .WithMany(c => c.Tickets)
             .HasForeignKey(t => t.ConcertId)
             .OnDelete(DeleteBehavior.NoAction);
-        
+
         entity.HasOne(t => t.Customer)
             .WithMany(c => c.Tickets)
             .HasForeignKey(t => t.CustomerId)
             .OnDelete(DeleteBehavior.NoAction);
-        
+
         // insert seed data with HasData()
     }
 }
