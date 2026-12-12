@@ -12,8 +12,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Features\Artists\Commands\" />
-      <Folder Include="Features\Artists\Queries\GetArtistsList\" />
       <Folder Include="Features\Concerts\Commands\" />
       <Folder Include="Features\Concerts\Queries\" />
       <Folder Include="Features\Customers\Commands\" />
