@@ -60,7 +60,7 @@ internal sealed class CreateBookingCommandHandler(
         {
             ConcertId = request.ConcertId,
             CustomerId = customer.Id,
-            BookedAt = now,
+            BookingDate = now,
             Status = BookingStatus.Pending
         };
         booking = await bookingRepository.AddAsync(booking, cancellationToken);
@@ -78,7 +78,7 @@ internal sealed class CreateBookingCommandHandler(
         {
             To = customer.Email,
             Subject = "Your booking has been created",
-            Body = $"Your booking {booking.Id} was created on {booking.BookedAt:f}. " +
+            Body = $"Your booking {booking.Id} was created on {booking.BookingDate:f}. " +
                    "It will be confirmed once payment has been received."
         };
 
