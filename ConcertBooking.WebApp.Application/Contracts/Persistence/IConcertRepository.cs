@@ -4,4 +4,5 @@ namespace ConcertBooking.WebApp.Application.Contracts.Persistence;
 
 public interface IConcertRepository : IAsyncRepository<Concert>
 {
+    void UpdateConcert(Concert concert);
 }
