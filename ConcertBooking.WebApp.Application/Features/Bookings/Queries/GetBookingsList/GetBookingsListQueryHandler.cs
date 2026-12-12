@@ -19,7 +19,7 @@ internal sealed class GetBookingsListQueryHandler(
     {
         // 1. Check if the current user is authenticated
         if (!currentUser.IsAuthenticated ||
-            !Guid.TryParse(currentUser.UserId.ToString(), out var applicationUserId))
+            !Guid.TryParse(currentUser.UserId.ToString(), out Guid applicationUserId))
         {
             return BookingErrors.NotAuthenticated;
         }
