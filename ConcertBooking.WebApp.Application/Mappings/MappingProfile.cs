@@ -1,6 +1,7 @@
 using AutoMapper;
 using ConcertBooking.WebApp.Application.DTOs;
 using ConcertBooking.WebApp.Application.Features.Artists.Queries.GetArtistDetails;
+using ConcertBooking.WebApp.Application.Features.Artists.Queries.GetArtistsList;
 using ConcertBooking.WebApp.Application.Features.Bookings.Queries.GetBookingDetails;
 using ConcertBooking.WebApp.Application.Features.Bookings.Queries.GetBookingsList;
 using ConcertBooking.WebApp.Application.Features.Venues.Queries.GetVenueDetails;
@@ -20,6 +21,7 @@ internal class MappingProfile : Profile
 
         CreateMap<Artist, ArtistDetailsVm>().ReverseMap();
         CreateMap<Artist, ArtistDto>().ReverseMap();
+        CreateMap<Artist, ArtistListVm>().ReverseMap();
 
         CreateMap<Venue, VenueDto>().ReverseMap();
         CreateMap<Venue, VenueDetailVm>().ReverseMap();
