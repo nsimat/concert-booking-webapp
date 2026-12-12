@@ -9,11 +9,12 @@ namespace ConcertBooking.WebApp.Application.Features.Venues.Commands.UpdateVenue
 
 internal class UpdateVenueCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : IRequestHandler<UpdateVenueCommand, Result<Unit>>
+    ICurrentUser currentUser)
+    : IRequestHandler<UpdateVenueCommand, Result<Unit>>
 {
     public async Task<Result<Unit>> Handle(UpdateVenueCommand request, CancellationToken cancellationToken)
     {
-        // 1. check if the current user is authenticated
+        // 1. Check if the current user is authenticated
         if(!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out _))
         {
             return VenueErrors.NotAuthenticated;
@@ -40,7 +41,6 @@ internal class UpdateVenueCommandHandler(
 
         // 5. Save the changes to the database
         await unitOfWork.VenueRepository.UpdateAsync(existingVenue, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         // 6. Return a success result
         return Unit.Value;
