@@ -21,8 +21,6 @@
       <Folder Include="Features\Identity\IdentityErrorscatalog\" />
       <Folder Include="Features\Tickets\Commands\" />
       <Folder Include="Features\Tickets\Queries\" />
-      <Folder Include="Features\Venues\Commands\" />
-      <Folder Include="Features\Venues\Queries\" />
     </ItemGroup>
 
 </Project>
