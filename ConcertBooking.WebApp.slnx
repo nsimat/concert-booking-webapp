@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/API/">
+    <Project Path="ConcertBooking.WebApp.Api/ConcertBooking.WebApp.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Core/">
+    <Project Path="ConcertBooking.WebApp.Application/ConcertBooking.WebApp.Application.csproj" />
+    <Project Path="ConcertBooking.WebApp.Domain/ConcertBooking.WebApp.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="ConcertBooking.WebApp.Infrastructure/ConcertBooking.WebApp.Infrastructure.csproj" />
+    <Project Path="ConcertBooking.WebApp.Persistence/ConcertBooking.WebApp.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/src/UI/" />
+  <Folder Name="/tests/" />
+</Solution>
