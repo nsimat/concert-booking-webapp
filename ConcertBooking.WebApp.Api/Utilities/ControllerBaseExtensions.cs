@@ -16,7 +16,7 @@ public static class ControllerBaseExtensions
         {
             var statusCode = GetStatusCode(error.Type);
 
-            var problemDetails = controller.ProblemDetailsFactory.CreateProblemDetails(
+            ProblemDetails problemDetails = controller.ProblemDetailsFactory.CreateProblemDetails(
                 controller.HttpContext,
                 statusCode: statusCode,
                 title: error.Code,            // standard title is not needed, we use the error code instead
@@ -41,7 +41,7 @@ public static class ControllerBaseExtensions
         /// <returns>An <see cref="IActionResult"/> representing either the successful outcome or the corresponding problem response.</returns>
         public IActionResult FromResult(Result result, Func<IActionResult>? onSuccess = null) =>
             result.IsSuccess
-                ? onSuccess?.Invoke() ?? controller.NoContent() 
+                ? onSuccess?.Invoke() ?? controller.NoContent()
                 : controller.ToProblem(result.Error);
 
 
@@ -55,10 +55,10 @@ public static class ControllerBaseExtensions
         public IActionResult FromResult<TResult>(Result<TResult> result,
             Func<TResult, IActionResult>? onSuccess = null)
             => result.Match(
-                onSuccess ?? (data => controller.Ok(data)), 
+                onSuccess ?? (data => controller.Ok(data)),
                 error => controller.ToProblem(error));
     }
-    
+
     private static int GetStatusCode(ErrorType type) => type switch
     {
         ErrorType.Validation          => StatusCodes.Status400BadRequest,
