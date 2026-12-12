@@ -24,7 +24,5 @@ internal class ArtistConfiguration : IEntityTypeConfiguration<Artist>
         entity.HasMany(a => a.Concerts)
             .WithOne(c => c.Artist)
             .HasForeignKey(c => c.ArtistId);
-        
-        // insert seed data with HasData()
     }
 }
