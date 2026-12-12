@@ -23,7 +23,7 @@ public class BookingsController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">A token used to cancel the asynchronous operation.</param>
     /// <returns>The list of bookings.</returns>
     [Authorize(Roles = "Customer")]
-    [HttpGet]
+    [HttpGet("all")]
     [Tags("Bookings")]
     [EndpointSummary("Gets all bookings.")]
     [EndpointDescription("Retrieves a list of all bookings.")]
@@ -34,9 +34,7 @@ public class BookingsController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> GetAllBookings(CancellationToken cancellationToken)
     {
         var getBookingsListQuery = new GetBookingsListQuery();
-
         Result<List<BookingListVm>> result = await mediator.Send(getBookingsListQuery, cancellationToken);
-
         return this.FromResult(result, Ok);
     }
 
@@ -89,7 +87,6 @@ public class BookingsController(IMediator mediator) : ControllerBase
         };// BookedAt and Status are set in the command handler, not here
 
         Result<Guid> result = await mediator.Send(command, cancellationToken);
-
         return this.FromResult(result, bookingId => CreatedAtAction(nameof(GetBookingById), new { bookingId }, new { bookingId }));
     }
 
@@ -101,6 +98,7 @@ public class BookingsController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">A token used to cancel the asynchronous operation.</param>
     /// <returns>A result indicating the outcome of the update operation.</returns>
     [Authorize(Roles = "Admin,Customer")]
+    [HttpPut("{bookingId:guid}")]
     [Tags("Bookings")]
     [EndpointSummary("Updates an existing booking.")]
     [EndpointDescription("Updates an existing booking with the provided details.")]
@@ -108,7 +106,6 @@ public class BookingsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
-    [HttpPut("{bookingId:guid}")]
     public async Task<IActionResult> UpdateBooking(
         Guid bookingId,
         [FromBody] UpdateBookingRequest request,
@@ -127,6 +124,7 @@ public class BookingsController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">A token used to cancel the asynchronous operation.</param>
     /// <returns>A result indicating the outcome of the delete operation.</returns>
     [Authorize(Roles = "Admin")]
+    [HttpDelete("{bookingId:guid}")]
     [Tags("Bookings")]
     [EndpointSummary("Deletes an existing booking.")]
     [EndpointDescription("Deletes an existing booking with the provided ID.")]
@@ -134,10 +132,10 @@ public class BookingsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
-    [HttpDelete("{bookingId:guid}")]
     public async Task<IActionResult> DeleteBooking(
         Guid bookingId,
-        CancellationToken cancellationToken){
+        CancellationToken cancellationToken)
+    {
         Result<Unit> result = await mediator.Send(new DeleteBookingCommand { Id = bookingId }, cancellationToken);
         return this.FromResult(result, _ => NoContent());
     }
@@ -149,6 +147,7 @@ public class BookingsController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">A token used to cancel the asynchronous operation.</param>
     /// <returns>A response indicating the result of the cancellation operation.</returns>
     [Authorize(Roles = "Admin,Customer")]
+    [HttpPost("{bookingId:guid}/cancel")]
     [Tags("Bookings")]
     [EndpointSummary("Cancels an existing booking.")]
     [EndpointDescription("Cancels an existing booking with the provided ID.")]
@@ -156,10 +155,10 @@ public class BookingsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
-    [HttpPost("{bookingId:guid}/cancel")]
     public async Task<IActionResult> CancelBooking(
         Guid bookingId,
-        CancellationToken cancellationToken){
+        CancellationToken cancellationToken)
+    {
         Result<Unit> result = await mediator.Send(new CancelBookingCommand (bookingId ), cancellationToken);
         return this.FromResult(result, _ => NoContent());
     }
