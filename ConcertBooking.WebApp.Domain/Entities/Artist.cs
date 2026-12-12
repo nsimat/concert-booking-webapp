@@ -5,12 +5,12 @@ using ConcertBooking.WebApp.Domain.Enums;
 namespace ConcertBooking.WebApp.Domain.Entities;
 
 // One artist: (1) -----> (*): Concerts
-public class Artist: AuditableEntity
+public sealed class Artist: AuditableEntity
 {
     public string StageName { get; set; } = string.Empty;
     public string? Bio { get; set; }
     public MusicalStyle MusicalStyle { get; set; }
     public string? ImageUrl { get; set; }
-    public virtual ICollection<Concert> Concerts { get; set; } = new HashSet<Concert>();// or =[] to avoid null.
+    public ICollection<Concert> Concerts { get; set; } = new HashSet<Concert>();// or =[] to avoid null.
 }
 //Rôle métier: Enables categorization, user search, and schedule management.
