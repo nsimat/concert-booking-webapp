@@ -11,6 +11,29 @@ public sealed class Artist: AuditableEntity
     public string? Bio { get; set; }
     public MusicalStyle MusicalStyle { get; set; }
     public string? ImageUrl { get; set; }
-    public ICollection<Concert> Concerts { get; set; } = new HashSet<Concert>();// or =[] to avoid null.
+    public ICollection<Concert> Concerts { get; set; } = new HashSet<Concert>();
+
+    // Constructors
+    public Artist()
+    {
+
+    }
+
+    public Artist(string stageName, string? bio, MusicalStyle musicalStyle, string? imageUrl)
+    {
+        StageName = stageName;
+        Bio = bio;
+        MusicalStyle = musicalStyle;
+        ImageUrl = imageUrl;
+    }
+
+    // Business Methods
+    public void UpdateDetails(string stageName, string? bio, MusicalStyle musicalStyle, string? imageUrl)
+    {
+        StageName = stageName;
+        Bio = bio;
+        MusicalStyle = musicalStyle;
+        ImageUrl = imageUrl;
+    }
 }
 //Rôle métier: Enables categorization, user search, and schedule management.
