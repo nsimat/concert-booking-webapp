@@ -191,6 +191,28 @@ internal sealed class IdentityService(
         return Result.Success();
     }
 
+    public async Task<Result> AddRoleToUserAsync(string email, string role, CancellationToken cancellationToken = default)
+    {
+        ApplicationUser? user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            return Error.NotFound("User.NotFound", "User not found");
+        }
+
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            return Error.NotFound("Role.NotFound", $"Role '{role}' does not exist.");
+        }
+
+        IdentityResult result = await userManager.AddToRoleAsync(user, role);
+        if (!result.Succeeded)
+        {
+            return ToError("User.AddRoleFailed", result, ErrorType.InternalServerError);
+        }
+
+        return Result.Success();
+    }
+
     private void SetRefreshTokenCookie(string token, DateTimeOffset expiresAt)
     {
         // Set the refresh token in a secure, HttpOnly cookie

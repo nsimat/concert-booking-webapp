@@ -10,7 +10,8 @@ public interface IIdentityService
     Task<Result<AccessTokenResponse>> RefreshAsync(string accessToken, CancellationToken cancellationToken = default);
     Task<Result> DeleteUserAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<Result> LogoutAsync();
-} 
+    Task<Result> AddRoleToUserAsync(string email, string role, CancellationToken cancellationToken = default);
+}
 
 /// <summary>
 /// Represents the response returned after generating or refreshing an authentication token.
