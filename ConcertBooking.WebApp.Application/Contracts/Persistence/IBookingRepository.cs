@@ -14,10 +14,13 @@ public interface IBookingRepository : IAsyncRepository<Booking>
     /// </summary>
     Task<IReadOnlyList<Booking>> GetAwaitingPaymentBookedBeforeAsync(DateTimeOffset threshold, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<Booking>> GetByCustomerIdAsync(Guid customerId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Booking>> GetBookingsForCustomerAsync(Guid customerId, CancellationToken cancellationToken = default);
 
     Task<Booking?> GetByIdWithDetailsAsync(Guid bookingId, CancellationToken cancellationToken = default);
 
-    // Task AddBookingAsync(Booking booking, CancellationToken cancellationToken = default);
-    // IEnumerable<Booking> GetBookingsForConcert(Guid concertId);
+    // Task<IReadOnlyList<Booking>> GetAllBookingsAsync();
+    // Task<Booking?> GetBookingDetailsAsync(Guid bookingId, CancellationToken cancellationToken = default);
+
+    Task AddBookingAsync(Booking booking, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Booking>> GetAllBookingForConcertAsync(Guid concertId, CancellationToken cancellationToken = default);
 }
