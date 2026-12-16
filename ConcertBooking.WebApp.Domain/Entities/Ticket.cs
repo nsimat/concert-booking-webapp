@@ -9,7 +9,7 @@ namespace ConcertBooking.WebApp.Domain.Entities;
 public sealed class Ticket : AuditableEntity
 {
     public string TicketNumber { get; set; } = string.Empty; // Unique QR Code
-    public string SeatNumber { get; set; } = string.Empty;
+    public int SeatNumber { get; set; }
     public decimal Price { get; set; }
     public bool IsBooked { get; set; }
     public bool IsScanned { get; set; } // To indicate if the ticket has been scanned for entry
