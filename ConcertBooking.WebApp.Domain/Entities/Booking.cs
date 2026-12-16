@@ -55,40 +55,46 @@ public sealed class Booking : AuditableEntity
     /// <summary>
     /// Adds a ticket for the specified seat to this booking when the booking is pending.
     /// </summary>
-    /// <param name="seatNumber">The seat number assigned to the ticket.</param>
-    /// <param name="price">The price of the ticket.</param>
-    /// <param name="qrCode">The QR code or unique ticket number for the ticket.</param>
+    /// <param name="seatNumbers">The seat numbers assigned to the tickets.</param>
     /// <returns>
-    /// A successful result if the ticket is added; otherwise, a failure result indicating that the booking status does not allow adding a ticket.
+    /// A successful result if the tickets are added; otherwise, a failure result indicating that the booking status does not allow adding tickets.
     /// </returns>
-    public Result AddTicket(string seatNumber, decimal price, string qrCode = "")
+    public Result AddTickets(IEnumerable<int> seatNumbers)
     {
+        string qrCode = ""; // Generate a QRCode or unique ticket number based on booking and concert details
+        decimal price = 0; // Price can be set based on the concert's pricing or any other logic
+
         if (Status != BookingStatus.Pending)
         {
             return BookingDomainErrors.InvalidStatus(Status, "add a ticket to");
         }
 
-        if(price <= 0)
+        /*if(price <= 0)
         {
             return BookingDomainErrors.InvalidPrice;
-        }
+        }*/
 
-        if(Tickets.Any(t => t.SeatNumber == seatNumber))
+        /*foreach (var seatNumber in seatNumbers)
         {
-            return BookingDomainErrors.SeatAlreadyAdded(seatNumber);
-        }
+            if (Tickets.Any(t => t.SeatNumber == seatNumber))
+            {
+                return BookingDomainErrors.SeatAlreadyAdded(seatNumber);
+            }
+        }*/
 
-        Tickets.Add(new Ticket
+        foreach (var seatNumber in seatNumbers)
         {
-            ConcertId = this.ConcertId,
-            BookingId = Id,
-            CustomerId = CustomerId,
-            Price = price,
-            SeatNumber = seatNumber,
-            TicketNumber = qrCode // Generate a QRCode or unique ticket number based on booking and concert details
-        });
+            Tickets.Add(new Ticket()
+            {
+                ConcertId = this.ConcertId,
+                BookingId = Id,
+                CustomerId = CustomerId,
+                //Price = price, // Price can be set based on the concert's pricing or any other logic
+                SeatNumber = seatNumber,
+                TicketNumber = qrCode // Generate a QRCode or unique ticket number based on booking and concert details
+            });
+        }
         SeatsReserved = Tickets.Count;
-
         return Result.Success();
     }
 

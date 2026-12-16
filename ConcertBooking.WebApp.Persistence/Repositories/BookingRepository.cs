@@ -20,7 +20,7 @@ public class BookingRepository(ConcertBookingDbContext dbContext)
                         b.BookingDate.AddMinutes(30) < threshold)
                 .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Booking>> GetByCustomerIdAsync(Guid customerId, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<Booking>> GetBookingsForCustomerAsync(Guid customerId, CancellationToken cancellationToken = default) =>
             await DbContext.Bookings
                 .Where(b => b.CustomerId == customerId)
                 .OrderBy(b => b.BookingDate)
@@ -35,4 +35,23 @@ public class BookingRepository(ConcertBookingDbContext dbContext)
                 .Include(b => b.Customer)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(b => b.Id == bookingId, cancellationToken);
+
+    public async Task AddBookingAsync(Booking booking, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(booking, nameof(booking));
+        await DbContext.Bookings.AddAsync(booking, cancellationToken);
+        await DbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<Booking>> GetAllBookingForConcertAsync(Guid concertId,
+        CancellationToken cancellationToken = default)
+    {
+        return await DbContext.Bookings
+            .Include(b => b.Tickets)
+            .Where(b => b.ConcertId == concertId)
+            .Include(b => b.Concert)
+            .Include(b => b.Customer)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
 }

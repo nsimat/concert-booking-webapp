@@ -65,6 +65,6 @@ public static class BookingDomainErrors
     /// </summary>
     /// <param name="seatNumber">The seat number that is already occupied.</param>
     /// <returns>An error describing the seat conflict.</returns>
-    public static Error SeatAlreadyAdded(string seatNumber) =>
+    public static Error SeatAlreadyAdded(int seatNumber) =>
         Error.Conflict($"Booking.SeatAlreadyAdded", $"Seat {seatNumber} is already occupied.");
 }

@@ -10,4 +10,5 @@ public class BookingDto
     public BookingStatus Status { get; set; }
     public Guid ConcertId { get; set; }
     public Guid CustomerId { get; set; }
+    public ICollection<TicketDto> Tickets { get; set; } = new List<TicketDto>();
 }
