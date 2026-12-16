@@ -31,7 +31,7 @@ internal sealed class GetBookingsListQueryHandler(
         }
 
         // 2. Only bookings related to the customer are retrieved
-        IReadOnlyList<Booking> allBookings = await bookingRepository.GetByCustomerIdAsync(customer.Id, cancellationToken);
+        IReadOnlyList<Booking> allBookings = await bookingRepository.GetBookingsForCustomerAsync(customer.Id, cancellationToken);
 
         // 3. returns the list of customer's bookings
         return mapper.Map<List<BookingListVm>>(allBookings);
