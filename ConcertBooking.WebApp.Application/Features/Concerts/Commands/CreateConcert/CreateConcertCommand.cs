@@ -7,6 +7,7 @@ namespace ConcertBooking.WebApp.Application.Features.Concerts.Commands.CreateCon
 public sealed record CreateConcertCommand(
     string Title,
     string? Description,
+    Stream? ImageStream,
     string? ImageUrl,
     ConcertStatus Status,
     DateTimeOffset DateTime,

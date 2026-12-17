@@ -1,4 +1,5 @@
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
+using ConcertBooking.WebApp.Application.Contracts.Infrastructure.ImageUrl;
 using ConcertBooking.WebApp.Application.Contracts.Persistence;
 using ConcertBooking.WebApp.Application.Features.Concerts.ConcertErrorsCatalog;
 using ConcertBooking.WebApp.Domain.Common;
@@ -9,19 +10,20 @@ namespace ConcertBooking.WebApp.Application.Features.Concerts.Commands.CreateCon
 
 internal sealed class CreateConcertCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : IRequestHandler<CreateConcertCommand, Result<Guid>>
+    ICurrentUser currentUser,
+    IUtilityService utilityService) : IRequestHandler<CreateConcertCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(CreateConcertCommand request, CancellationToken cancellationToken)
     {
-        // 1. Check if the current user is authenticated
-        if (!currentUser.IsAuthenticated)
+        string? imageFileName = null;
+
+        if(request.ImageStream is not null && !string.IsNullOrEmpty(request.ImageUrl))
         {
-            return ConcertErrors.NotAuthenticated;
-        }
-        // 2. Check if the current user has the necessary permissions to create a concert
-        if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("Manager"))
-        {
-            return ConcertErrors.NotAuthorized;
+            // Calling the utility service to save the image and get the stored image path or URL
+           imageFileName =  await utilityService.SaveImage(
+                "concerts",
+                request.ImageStream,
+                request.ImageUrl);
         }
 
         // 3. Check if the venue exists in the database
@@ -44,7 +46,7 @@ internal sealed class CreateConcertCommandHandler(
             Id = Guid.CreateVersion7(),
             Title = request.Title,
             Description = request.Description,
-            ImageUrl = request.ImageUrl,
+            ImageUrl = imageFileName,
             Status = request.Status,
             DateTime = request.DateTime,
             VenueId = request.VenueId,

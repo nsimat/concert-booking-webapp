@@ -1,4 +1,4 @@
-namespace ConcertBooking.WebApp.Api.Contracts.Venues;
+namespace ConcertBooking.WebApp.Api.DTOs.Venues;
 
 public class CreateVenueRequest
 {
