@@ -34,7 +34,7 @@ internal class UpdateConcertCommandHandler(
         if (request.NewImageStream != null && !string.IsNullOrEmpty(request.NewImageUrl))
         {
             existingConcert.ImageUrl = await utilityService.EditImage(
-                "concerts",
+                "ConcertImages",
                 request.NewImageStream,
                 request.NewImageUrl,
                 existingConcert.ImageUrl ?? string.Empty

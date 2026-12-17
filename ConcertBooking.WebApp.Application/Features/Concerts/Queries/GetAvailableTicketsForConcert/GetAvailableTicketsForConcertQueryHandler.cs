@@ -9,9 +9,7 @@ using MediatR;
 namespace ConcertBooking.WebApp.Application.Features.Concerts.Queries.GetAvailableTicketsForConcert;
 
 internal class GetAvailableTicketsForConcertQueryHandler(
-    IUnitOfWork unitOfWork,
-    ICurrentUser currentUser,
-    IMapper mapper)
+    IUnitOfWork unitOfWork)
     : IRequestHandler<GetAvailableTicketsForConcertQuery, Result<AvailableTicketVm>>
 {
     public async Task<Result<AvailableTicketVm>> Handle(GetAvailableTicketsForConcertQuery request, CancellationToken cancellationToken)

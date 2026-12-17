@@ -9,25 +9,12 @@ using MediatR;
 namespace ConcertBooking.WebApp.Application.Features.Venues.Queries.GetVenuesList;
 
 internal sealed class GetVenuesListQueryHandler(
-    ICurrentUser currentUser,
     IUnitOfWork unitOfWork,
     IMapper mapper)
     : IRequestHandler<GetVenuesListQuery, Result<List<VenueListVm>>>
 {
     public async Task<Result<List<VenueListVm>>> Handle(GetVenuesListQuery request, CancellationToken cancellationToken)
     {
-        // 1. Check if the current user is authenticated
-        if (!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out _))
-        {
-            return VenueErrors.NotAuthenticated;
-        }
-
-        // 2. Check if the authenticated user is an Admin or Manager
-        if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("Manager"))
-        {
-            return VenueErrors.Unauthorized;
-        }
-
         // 3. Retrieve the list of venues
         IReadOnlyList<Venue> allVenues = await unitOfWork.VenueRepository.GetAllAsync(cancellationToken);
 

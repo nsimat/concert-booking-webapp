@@ -7,9 +7,9 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Tickets.Commands;
 
-internal class GetTicketsCommandHandler(
+internal class GetMyTicketsCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser)
+    ICurrentUserService currentUser)
     : IRequestHandler<GetMyTicketsCommand, Result<List<BookingVm>>>
 {
     public async Task<Result<List<BookingVm>>> Handle(GetMyTicketsCommand request, CancellationToken cancellationToken)

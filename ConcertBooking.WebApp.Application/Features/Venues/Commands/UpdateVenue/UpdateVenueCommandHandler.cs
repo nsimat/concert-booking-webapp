@@ -8,24 +8,11 @@ using MediatR;
 namespace ConcertBooking.WebApp.Application.Features.Venues.Commands.UpdateVenue;
 
 internal class UpdateVenueCommandHandler(
-    IUnitOfWork unitOfWork,
-    ICurrentUser currentUser)
+    IUnitOfWork unitOfWork)
     : IRequestHandler<UpdateVenueCommand, Result<Unit>>
 {
     public async Task<Result<Unit>> Handle(UpdateVenueCommand request, CancellationToken cancellationToken)
     {
-        // 1. Check if the current user is authenticated
-        if(!currentUser.IsAuthenticated || !Guid.TryParse(currentUser.UserId.ToString(), out _))
-        {
-            return VenueErrors.NotAuthenticated;
-        }
-
-        // 2. Check if the authenticated user is authorized i.e. is an admin or a manager
-        if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("Manager"))
-        {
-            return VenueErrors.Unauthorized;
-        }
-
         // 3. Retrieve the existing venue from the database
         Venue? existingVenue = await unitOfWork.VenueRepository.GetByIdAsync(request.Id, cancellationToken);
         if(existingVenue is null || existingVenue.Id != request.Id)

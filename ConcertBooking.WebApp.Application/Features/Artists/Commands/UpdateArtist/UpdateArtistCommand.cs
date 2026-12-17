@@ -9,5 +9,6 @@ public sealed record UpdateArtistCommand(
     string StageName,
     string? Bio,
     MusicalStyle MusicalStyle,
-    string? ImageUrl)
+    Stream? NewImageStream,
+    string? NewImageUrl)
     : IRequest<Result<Unit>>;

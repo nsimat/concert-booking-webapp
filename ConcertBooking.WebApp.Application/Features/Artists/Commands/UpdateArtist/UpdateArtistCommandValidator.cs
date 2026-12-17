@@ -17,7 +17,7 @@ public class UpdateArtistCommandValidator : AbstractValidator<UpdateArtistComman
         RuleFor(x => x.Bio)
             .MaximumLength(1000).WithMessage("Bio cannot exceed 1000 characters.");
 
-        RuleFor(x => x.ImageUrl)
+        RuleFor(x => x.NewImageUrl)
             .MaximumLength(200).WithMessage("Image URL cannot exceed 200 characters.");
     }
 }

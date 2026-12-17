@@ -10,7 +10,6 @@ namespace ConcertBooking.WebApp.Application.Features.Concerts.Commands.CreateCon
 
 internal sealed class CreateConcertCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser,
     IUtilityService utilityService) : IRequestHandler<CreateConcertCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(CreateConcertCommand request, CancellationToken cancellationToken)
@@ -21,7 +20,7 @@ internal sealed class CreateConcertCommandHandler(
         {
             // Calling the utility service to save the image and get the stored image path or URL
            imageFileName =  await utilityService.SaveImage(
-                "concerts",
+                "ConcertImages",
                 request.ImageStream,
                 request.ImageUrl);
         }

@@ -10,7 +10,6 @@ namespace ConcertBooking.WebApp.Application.Features.Concerts.Commands.DeleteCon
 
 internal class DeleteConcertCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser,
     IUtilityService utilityService)
     : IRequestHandler<DeleteConcertCommand, Result<Unit>>
 {
@@ -26,7 +25,7 @@ internal class DeleteConcertCommandHandler(
         // 4. Delete the image associated with the concert if it exists
         if(!string.IsNullOrEmpty(concert.ImageUrl))
         {
-            await utilityService.DeleteImage("concerts", concert.ImageUrl);
+            await utilityService.DeleteImage("ConcertImages", concert.ImageUrl);
         }
 
         // 5. Delete the concert from the database

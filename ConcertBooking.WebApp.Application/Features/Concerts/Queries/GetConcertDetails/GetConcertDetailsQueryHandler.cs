@@ -10,23 +10,11 @@ namespace ConcertBooking.WebApp.Application.Features.Concerts.Queries.GetConcert
 
 internal class GetConcertDetailsQueryHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser,
     IMapper mapper)
     : IRequestHandler<GetConcertDetailsQuery, Result<ConcertDetailsVm>>
 {
     public async Task<Result<ConcertDetailsVm>> Handle(GetConcertDetailsQuery request, CancellationToken cancellationToken)
     {
-        // 1. Check if the current user is authenticated
-        /*if (!currentUser.IsAuthenticated)
-        {
-            return ConcertErrors.NotAuthenticated;
-        }
-
-        // 2. Check if th current user has the necessary permissions to view concert details
-        if (!currentUser.IsInRole("Admin") && !currentUser.IsInRole("Manager") && !currentUser.IsInRole("Customer"))
-        {
-            return ConcertErrors.NotAuthorized;
-        }*/
         // 3. Retrieve the concert details from the database using the provided ID
         Concert? concert = await unitOfWork.
             ConcertRepository
