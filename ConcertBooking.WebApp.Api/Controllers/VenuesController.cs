@@ -1,4 +1,4 @@
-using ConcertBooking.WebApp.Api.Contracts.Venues;
+using ConcertBooking.WebApp.Api.DTOs.Venues;
 using ConcertBooking.WebApp.Api.Utilities;
 using ConcertBooking.WebApp.Application.Features.Venues.Commands.CreateVenue;
 using ConcertBooking.WebApp.Application.Features.Venues.Commands.DeleteVenue;
@@ -12,12 +12,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ConcertBooking.WebApp.Api.Controllers;
 
+[Authorize(Roles = "Admin, Manager")]
 [ApiController]
 [Route("api/[controller]")]
 public class VenuesController(IMediator mediator) : ControllerBase
 {
     // methods to handle HTTP requests
-    [Authorize(Roles = "Customer, Admin")]
     [HttpGet("all")]
     [Tags("Venues")]
     [EndpointSummary("Get all venues")]
@@ -34,7 +34,6 @@ public class VenuesController(IMediator mediator) : ControllerBase
         return this.FromResult(result, Ok);
     }
 
-    [Authorize(Roles = "Customer, Admin")]
     [HttpGet("{venueId:guid}")]
     [Tags("Venues")]
     [EndpointSummary("Get a venue by ID")]
@@ -53,7 +52,6 @@ public class VenuesController(IMediator mediator) : ControllerBase
         return this.FromResult(result, Ok);
     }
 
-    [Authorize(Roles = "Admin")]
     [HttpPut("{venueId:guid}")]
     [Tags("Venues")]
     [EndpointSummary("Update a venue")]
@@ -62,14 +60,16 @@ public class VenuesController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
-    public async Task<IActionResult> UpdateVenue(Guid venueId, [FromBody] VenueRequest venueRequest, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateVenue(
+        Guid venueId,
+        [FromBody] VenueRequest venueRequest,
+        CancellationToken cancellationToken)
     {
         var command = new UpdateVenueCommand(venueId, venueRequest.Name, venueRequest.Address, venueRequest.SeatCapacity);
         Result<Unit> result = await mediator.Send(command, cancellationToken);
         return this.FromResult(result, _ => NoContent());
     }
 
-    [Authorize(Roles = "Admin")]
     [HttpPost]
     [Tags("Venues")]
     [EndpointSummary("Create a new venue")]
@@ -91,7 +91,6 @@ public class VenuesController(IMediator mediator) : ControllerBase
         return this.FromResult(result, venueId => CreatedAtAction(nameof(GetVenueById), new { venueId }, new { venueId }));
     }
 
-    [Authorize(Roles = "Admin")]
     [HttpDelete("{venueId:guid}")]
     [Tags("Venues")]
     [EndpointSummary("Delete a venue")]
@@ -100,7 +99,9 @@ public class VenuesController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
-    public async Task<IActionResult> DeleteVenue(Guid venueId, CancellationToken cancellationToken)
+    public async Task<IActionResult> DeleteVenue(
+        Guid venueId,
+        CancellationToken cancellationToken)
     {
         var command = new DeleteVenueCommand(venueId);
         Result<Unit> result = await mediator.Send(command, cancellationToken);
