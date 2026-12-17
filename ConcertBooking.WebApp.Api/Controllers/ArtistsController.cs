@@ -1,4 +1,4 @@
-using ConcertBooking.WebApp.Api.Contracts.Artists;
+using ConcertBooking.WebApp.Api.DTOs.Artists;
 using ConcertBooking.WebApp.Api.Utilities;
 using ConcertBooking.WebApp.Application.Features.Artists.Commands.CreateArtist;
 using ConcertBooking.WebApp.Application.Features.Artists.Commands.DeleteArtist;
@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ConcertBooking.WebApp.Api.Controllers;
 
+[Authorize(Roles = "Admin,Manager")]
 [ApiController]
 [Route("api/[controller]")]
 public class ArtistsController(IMediator mediator) : ControllerBase
@@ -34,7 +35,7 @@ public class ArtistsController(IMediator mediator) : ControllerBase
     [HttpGet("all")]
     [Tags("Artists")]
     [EndpointSummary("Gets all artists.")]
-    [EndpointDescription("Retrieves a list of all artists.")]
+    [EndpointDescription("Retrieves the list of all artists.")]
     [EndpointName("Get All Artists")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<ArtistListVm>))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
@@ -45,7 +46,6 @@ public class ArtistsController(IMediator mediator) : ControllerBase
         return this.FromResult(result, Ok);
     }
 
-    [Authorize(Roles = "Admin,Manager")]
     [HttpPost]
     [Tags("Artists")]
     [EndpointSummary("Creates a new artist.")]
@@ -54,15 +54,22 @@ public class ArtistsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Guid))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
-    public async Task<IActionResult> CreateArtist([FromBody] CreateArtistRequest request,
+    public async Task<IActionResult> CreateArtist(
+        [FromBody] CreateArtistRequest request,
+        IFormFile? image,
         CancellationToken cancellationToken)
     {
-        var command = new CreateArtistCommand(request.StageName, request.Bio, request.MusicalStyle, request.ImageUrl);
+        await using Stream? imageStream = image?.OpenReadStream();
+        var command = new CreateArtistCommand(
+            request.StageName,
+            request.Bio,
+            request.MusicalStyle,
+            imageStream,
+            request.ImageUrl);
         Result<Guid> result = await mediator.Send(command, cancellationToken);
         return this.FromResult(result, artistId => CreatedAtAction(nameof(GetArtistById), new { artistId }, new { artistId }));
     }
 
-    [Authorize(Roles = "Admin,Manager")]
     [HttpPut("{artistId:guid}")]
     [Tags("Artists")]
     [EndpointSummary("Updates an existing artist.")]
@@ -74,14 +81,21 @@ public class ArtistsController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> UpdateArtist(
         [FromRoute] Guid artistId,
         [FromBody] UpdateArtistRequest request,
+        IFormFile? image,
         CancellationToken cancellationToken)
     {
-        var command = new UpdateArtistCommand(artistId, request.StageName, request.Bio, request.MusicalStyle, request.ImageUrl);
+        await using Stream? imageStream = image?.OpenReadStream();
+        var command = new UpdateArtistCommand(
+            artistId,
+            request.StageName,
+            request.Bio,
+            request.MusicalStyle,
+            imageStream,
+            request.ImageUrl);
         Result<Unit> result = await mediator.Send(command, cancellationToken);
         return this.FromResult(result, _ => NoContent());
     }
 
-    [Authorize(Roles = "Admin,Manager")]
     [HttpDelete("{artistId:guid}")]
     [Tags("Artists")]
     [EndpointSummary("Deletes an existing artist.")]
@@ -91,9 +105,11 @@ public class ArtistsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
     public async Task<IActionResult> DeleteArtist(
         [FromRoute] Guid artistId,
+        IFormFile? image,
         CancellationToken cancellationToken)
     {
-        var command = new DeleteArtistCommand(artistId);
+        await using Stream? imageStream = image?.OpenReadStream();
+        var command = new DeleteArtistCommand(artistId, imageStream);
         Result<Unit> result = await mediator.Send(command, cancellationToken);
         return this.FromResult(result, _ => NoContent());
     }
