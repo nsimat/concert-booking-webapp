@@ -1,4 +1,4 @@
-namespace ConcertBooking.WebApp.Api.Contracts.Bookings;
+namespace ConcertBooking.WebApp.Api.DTOs.Bookings;
 
 public class BookTicketsRequest
 {

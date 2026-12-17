@@ -12,7 +12,7 @@ namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.BookTicke
 
 internal class BookTicketsCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser,
+    ICurrentUserService currentUser,
     TimeProvider dateTimeProvider,
     IMapper mapper)
     : IRequestHandler<BookTicketsCommand, Result<BookingDto>>
