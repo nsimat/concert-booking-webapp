@@ -17,10 +17,10 @@ internal class GetArtistDetailsQueryHandler(
     {
         // 0. Don't need to check for authentication/authorization here, as any user can view artist details.
         // 1. Retrieve the artist from the database using the provided artistId.
-        Artist? artist = await unitOfWork.ArtistRepository.GetByIdAsync(request.artistId, cancellationToken);
+        Artist? artist = await unitOfWork.ArtistRepository.GetByIdAsync(request.ArtistId, cancellationToken);
         if (artist is null)
         {
-            return ArtistErrors.ArtistNotFound(request.artistId);
+            return ArtistErrors.ArtistNotFound(request.ArtistId);
         }
 
         // 2. Map the artist entity to the ArtistDetailsVm and return the result.

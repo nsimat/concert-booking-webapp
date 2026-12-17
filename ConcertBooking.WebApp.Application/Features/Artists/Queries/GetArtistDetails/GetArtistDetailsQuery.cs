@@ -4,4 +4,4 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Artists.Queries.GetArtistDetails;
 
-public sealed record GetArtistDetailsQuery(Guid artistId) : IRequest<Result<ArtistDetailsVm>>;
+public sealed record GetArtistDetailsQuery(Guid ArtistId) : IRequest<Result<ArtistDetailsVm>>;
