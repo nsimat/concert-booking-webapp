@@ -1,4 +1,4 @@
-using ConcertBooking.WebApp.Api.Contracts.Bookings;
+using ConcertBooking.WebApp.Api.DTOs.Bookings;
 using ConcertBooking.WebApp.Api.Utilities;
 using ConcertBooking.WebApp.Application.DTOs;
 using ConcertBooking.WebApp.Application.Features.Bookings.Commands.BookTickets;
