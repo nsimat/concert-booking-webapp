@@ -1,4 +1,4 @@
-namespace ConcertBooking.WebApp.Api.Contracts.Identity;
+namespace ConcertBooking.WebApp.Api.DTOs.Identity;
 
 public class AssignRoleRequest
 {
