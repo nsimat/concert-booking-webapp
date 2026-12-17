@@ -1,7 +1,6 @@
-using System;
 using ConcertBooking.WebApp.Application.Features.Bookings.Commands.UpdateBooking;
 
-namespace ConcertBooking.WebApp.Api.Contracts.Bookings;
+namespace ConcertBooking.WebApp.Api.DTOs.Bookings;
 
 public static class BookingMappings
 {
