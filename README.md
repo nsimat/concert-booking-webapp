@@ -1,8 +1,8 @@
 # 🎸 Concert Booking App
 
-Une application web moderne de réservation de billets de concert, développée de bout en bout avec une architecture découplée.
+A modern web application for concert ticket booking, developed end-to-end with a decoupled architecture.
 
-**This personal project demonstrates modern full-stack development practices using ASP.NET Core 10 for the backend API and Angular 22 for the frontend UI.**
+**This personal project demonstrates modern full-stack development practices using ASP.NET Core 10 for the backend API and Angular 22 for the frontend UI with the Clean Architecture pattern.**
 
 ---
 
