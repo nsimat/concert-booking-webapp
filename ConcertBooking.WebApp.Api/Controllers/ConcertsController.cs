@@ -1,10 +1,11 @@
-using ConcertBooking.WebApp.Api.Contracts.Concerts;
+using ConcertBooking.WebApp.Api.DTOs.Concerts;
 using ConcertBooking.WebApp.Api.Utilities;
 using ConcertBooking.WebApp.Application.Features.Bookings.Queries.GetTicketsForConcert;
 using ConcertBooking.WebApp.Application.Features.Concerts.Commands.CreateConcert;
 using ConcertBooking.WebApp.Application.Features.Concerts.Commands.DeleteConcert;
-using ConcertBooking.WebApp.Application.Features.Concerts.Queries.GetAvailableTicketsForConcert;
+using ConcertBooking.WebApp.Application.Features.Concerts.Commands.UpdateConcert;
 using ConcertBooking.WebApp.Application.Features.Concerts.Queries.GetConcertDetails;
+using ConcertBooking.WebApp.Application.Features.Concerts.Queries.GetConcertsList;
 using ConcertBooking.WebApp.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -18,9 +19,11 @@ namespace ConcertBooking.WebApp.Api.Controllers;
 public class ConcertsController(IMediator mediator) : ControllerBase
 {
     [HttpGet("")]
-    public async Task<Result<IActionResult>> GetAllConcerts()
+    public async Task<IActionResult> GetAllConcerts(CancellationToken cancellationToken)
     {
-        return Ok("ConcertsController is working!");
+        var query = new GetConcertsListQuery();
+        Result<List<ConcertListVm>> result = await mediator.Send(query, cancellationToken);
+        return this.FromResult(result, Ok);
     }
 
     [HttpGet("{concertId:guid}")]
@@ -40,7 +43,6 @@ public class ConcertsController(IMediator mediator) : ControllerBase
         return this.FromResult(result, Ok);
     }
 
-    [Authorize(Roles = "Admin,Manager")]
     [HttpPost("")]
     [Tags("Concerts")]
     [EndpointSummary("Creates a new concert.")]
@@ -51,21 +53,55 @@ public class ConcertsController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
     public async Task<IActionResult> CreateConcert(
         [FromBody] CreateConcertRequest request,
+        IFormFile? image,
         CancellationToken cancellationToken)
     {
+        await using Stream? imageStream = image?.OpenReadStream();
         var command = new CreateConcertCommand(
             request.Title,
             request.Description,
-            request.ImageUrl,
+            imageStream,
+            image?.FileName,
             request.Status,
-            request.DateTime,
+            request.ConcertDate,
             request.VenueId,
             request.ArtistId);
+
         Result<Guid> result = await mediator.Send(command, cancellationToken);
         return this.FromResult(result, concertId => CreatedAtAction(nameof(EditConcert), new { concertId }, new { concertId }));
     }
 
-    [Authorize(Roles = "Admin,Manager")]
+    [HttpPut("{concertId:guid}")]
+    [Tags("Concerts")]
+    [EndpointSummary("Updates an existing concert.")]
+    [EndpointDescription("Updates the details of an existing concert with the provided information.")]
+    [EndpointName("Update Concert")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
+    public async Task<IActionResult> UpdateConcert(
+        Guid concertId,
+        [FromBody] UpdateConcertRequest request,
+        IFormFile? image,
+        CancellationToken cancellationToken)
+    {
+        await using Stream? imageStream = image?.OpenReadStream();
+        var command = new UpdateConcertCommand(
+            concertId,
+            request.Title,
+            request.Description,
+            imageStream,
+            request.ImageUrl,
+            request.Status,
+            request.ConcertDate,
+            request.VenueId,
+            request.ArtistId);
+
+        Result<Unit> result = await mediator.Send(command, cancellationToken);
+        return this.FromResult(result, _ => NoContent());
+    }
+
     [HttpDelete("{concertId:guid}")]
     [Tags("Concerts")]
     [EndpointSummary("Deletes a concert by ID.")]
@@ -82,37 +118,6 @@ public class ConcertsController(IMediator mediator) : ControllerBase
         return this.FromResult(result, _ => NoContent());
     }
 
-    /*public async Task<IActionResult> UpdateConcert(Guid concertId, [FromBody] UpdateConcertRequest request, CancellationToken cancellationToken)
-    {
-        var command = new UpdateConcertCommand(
-            concertId,
-            request.Title,
-            request.Description,
-            request.ImageUrl,
-            request.Status,
-            request.DateTime,
-            request.VenueId,
-            request.ArtistId);
-
-        Result<Unit> result = await mediator.Send(command, cancellationToken);
-        return this.FromResult(result, _ => NoContent());
-    }*/
-
-    /*public async Task<IActionResult> GetConcertsByArtist(Guid artistId, CancellationToken cancellationToken)
-    {
-        var query = new GetConcertsByArtistQuery(artistId);
-        Result<List<ConcertListVm>> result = await mediator.Send(query, cancellationToken);
-        return this.FromResult(result, Ok);
-    }*/
-
-    /*public async Task<IActionResult> GetConcertsByVenue(Guid venueId, CancellationToken cancellationToken)
-    {
-        var query = new GetConcertsByVenueQuery(venueId);
-        Result<List<ConcertListVm>> result = await mediator.Send(query, cancellationToken);
-        return this.FromResult(result, Ok);
-    }*/
-
-    [Authorize(Roles = "Customer")]
     [HttpGet("{concertId:guid}/tickets")]
     [Tags("Concerts")]
     [EndpointSummary("Gets tickets for a specific concert.")]

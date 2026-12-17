@@ -16,5 +16,15 @@ public class ConcertRepository(ConcertBookingDbContext dbContext)
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
+    public async Task<List<Concert>> GetAllConcertsAsync(CancellationToken cancellationToken = default)
+    {
+        List<Concert> concerts = await DbContext.Concerts
+            .Include(c => c.Artist)
+            .Include(c => c.Venue)
+            .ToListAsync(cancellationToken);
+
+        return concerts;
+    }
+
     public void UpdateConcert(Concert concert) => DbContext.Concerts.Update(concert).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
 }
