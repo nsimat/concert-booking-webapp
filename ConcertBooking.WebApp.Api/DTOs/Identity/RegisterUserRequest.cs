@@ -1,4 +1,4 @@
-namespace ConcertBooking.WebApp.Api.Contracts.Identity;
+namespace ConcertBooking.WebApp.Api.DTOs.Identity;
 
 public record RegisterUserRequest(
     string Email,
@@ -6,4 +6,4 @@ public record RegisterUserRequest(
     string FirstName,
     string LastName,
     string? PhoneNumber);
-    
+
