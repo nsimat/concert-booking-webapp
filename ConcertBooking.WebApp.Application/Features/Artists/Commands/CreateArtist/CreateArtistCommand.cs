@@ -8,5 +8,6 @@ public sealed record CreateArtistCommand(
     string StageName,
     string? Bio,
     MusicalStyle MusicalStyle,
+    Stream? ImageStream,
     string? ImageUrl)
     : IRequest<Result<Guid>>;

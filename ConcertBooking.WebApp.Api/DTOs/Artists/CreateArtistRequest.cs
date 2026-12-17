@@ -1,6 +1,6 @@
 using ConcertBooking.WebApp.Domain.Enums;
 
-namespace ConcertBooking.WebApp.Api.Contracts.Artists;
+namespace ConcertBooking.WebApp.Api.DTOs.Artists;
 
 public class CreateArtistRequest
 {
