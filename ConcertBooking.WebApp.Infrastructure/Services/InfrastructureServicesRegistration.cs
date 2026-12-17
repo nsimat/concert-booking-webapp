@@ -1,11 +1,13 @@
 using System.Security.Claims;
 using System.Text;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
+using ConcertBooking.WebApp.Application.Contracts.Infrastructure.ImageUrl;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Messaging;
 using ConcertBooking.WebApp.Infrastructure.Identity.Data;
 using ConcertBooking.WebApp.Infrastructure.Identity.Services;
 using ConcertBooking.WebApp.Infrastructure.Identity.Entities;
 using ConcertBooking.WebApp.Infrastructure.Identity.services;
+using ConcertBooking.WebApp.Infrastructure.ImageUrl;
 using ConcertBooking.WebApp.Infrastructure.Mail;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
@@ -92,6 +94,7 @@ public static class InfrastructureServicesRegistration
 
         services.AddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();
+        services.AddScoped<IUtilityService, UtilityService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IJwtProvider, JwtProvider>();
         services.AddScoped<IIdentityService, IdentityService>();
