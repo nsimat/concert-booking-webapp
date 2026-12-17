@@ -1,5 +1,7 @@
-using ConcertBooking.WebApp.Api.Contracts.Identity;
+using ConcertBooking.WebApp.Api.DTOs.Identity;
+using ConcertBooking.WebApp.Api.Utilities;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
+using ConcertBooking.WebApp.Application.Features.Identity.AssignRole.Command;
 using ConcertBooking.WebApp.Application.Features.Identity.Login.Commands;
 using ConcertBooking.WebApp.Application.Features.Identity.RefreshToken.Commands;
 using ConcertBooking.WebApp.Application.Features.Identity.Register.Commands;
@@ -110,5 +112,20 @@ public class AuthController(IMediator mediator) : ControllerBase
         var command = new LogoutCommand();
         await mediator.Send(command, cancellationToken);
         return NoContent();
+    }
+
+    [HttpPost("assign-role")]
+    [Tags("Authentication")]
+    [EndpointSummary("Assigns a role to a user.")]
+    [EndpointDescription("Assigns a specified role to a user.")]
+    [EndpointName("Assign Role to User")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
+    public async Task<IActionResult> AssignRoleAsync([FromBody] AssignRoleRequest assignRoleRequest, CancellationToken cancellationToken)
+    {
+        var command = new AssignRoleCommand(assignRoleRequest.Email, assignRoleRequest.Role);
+        Result<Unit> result = await mediator.Send(command, cancellationToken);
+        return this.FromResult(result, _ => NoContent());
     }
 }
