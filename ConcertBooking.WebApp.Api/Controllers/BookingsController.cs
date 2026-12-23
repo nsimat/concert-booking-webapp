@@ -73,21 +73,16 @@ public class BookingsController(IMediator mediator) : ControllerBase
     [EndpointSummary("Creates a new booking.")]
     [EndpointDescription("Creates a new booking with the provided details.")]
     [EndpointName("Create Booking")]
-    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Guid))]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(CreateBookingResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError, Type = typeof(ProblemDetails))]
     public async Task<IActionResult> CreateBooking(
         [FromBody] CreateBookingRequest request,
         CancellationToken cancellationToken)
     {
-        var command = new CreateBookingCommand()
-        {
-            ConcertId = request.ConcertId,
-            //CustomerId = Guid.Empty // _currentUserService.UserId
-        };// BookedAt and Status are set in the command handler, not here
-
+        var command = new CreateBookingCommand(request.ConcertId, request.SeatNumbers);
         Result<Guid> result = await mediator.Send(command, cancellationToken);
-        return this.FromResult(result, bookingId => CreatedAtAction(nameof(GetBookingById), new { bookingId }, new { bookingId }));
+        return this.FromResult(result, bookingId => CreatedAtAction(nameof(GetBookingById), new { bookingId }, new CreateBookingResponse(bookingId)));
     }
 
     /// <summary>
@@ -162,4 +157,14 @@ public class BookingsController(IMediator mediator) : ControllerBase
         Result<Unit> result = await mediator.Send(new CancelBookingCommand (bookingId ), cancellationToken);
         return this.FromResult(result, _ => NoContent());
     }
+
+    [HttpPost("{id}/pay")] // This results in /api/bookings/{id}/pay
+    public IActionResult Pay(Guid id)
+    {
+        // If your logic specifically returns NotFound() here,
+        // verify that the ID exists in your database.
+        return Ok();
+    }
+
+
 }
