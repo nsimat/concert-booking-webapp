@@ -42,7 +42,7 @@ public class HomeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> HomeConcertDetails(Guid concertId, CancellationToken cancellationToken)
     {
         var query = new GetConcertDetailsQuery(concertId);
-        Result<ConcertDetailsVm> result = await mediator.Send(query, cancellationToken);
+        Result<ConcertDto> result = await mediator.Send(query, cancellationToken);
         return this.FromResult(result, Ok);
     }
 
