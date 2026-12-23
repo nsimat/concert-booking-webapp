@@ -4,5 +4,5 @@ public class AvailableTicketVm
 {
     public Guid ConcertId { get; set; }
     public required string ConcertName { get; set; }
-    public List<int> AvailableSeats { get; set; }
+    public List<string> AvailableSeats { get; set; }
 }
