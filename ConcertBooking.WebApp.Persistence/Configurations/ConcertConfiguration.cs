@@ -9,17 +9,27 @@ internal class ConcertConfiguration : IEntityTypeConfiguration<Concert>
     public void Configure(EntityTypeBuilder<Concert> entity)
     {
         entity.ToTable("Concert");
+
         entity.HasKey(c => c.Id);
+
         entity.Property(c => c.Title)
             .IsRequired()
             .HasMaxLength(100);
+
         entity.Property(c => c.Description)
             .HasMaxLength(200);
+
         entity.Property(c => c.ImageUrl)
             .HasMaxLength(200);
+
+        entity.Property(c => c.TicketPrice)
+            .IsRequired()
+            .HasColumnType("decimal(18,2)");
+
         entity.Property(c => c.Status)
             .HasConversion<string>()
             .IsRequired();
+
         entity.Property(c => c.DateTime)
             .IsRequired();
 
