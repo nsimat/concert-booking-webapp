@@ -21,20 +21,29 @@ public sealed class Customer : AuditableEntity
     private Customer() { } // EF Core knows how to deal with
 
     public Customer(
-        Guid applicationUserId, 
-        string firstName, 
-        string lastName, 
-        string email, 
+        Guid applicationUserId,
+        string firstName,
+        string lastName,
+        string email,
         string? phoneNumber)
     {
-        Id = applicationUserId; // the same Guid ID than the ApplicationUser entity  
+        Id = applicationUserId; // the same Guid ID than the ApplicationUser entity
         FirstName = firstName;
         LastName = lastName;
         Email = email;
         PhoneNumber = phoneNumber;
     }
-    
-    // propriétés métier 
+
+    // propriétés métier
     public ICollection<Booking> Bookings { get; private set; } = new HashSet<Booking>();
     public ICollection<Ticket> Tickets { get; private set; } = new HashSet<Ticket>();
+
+    // Méthodes métier
+    public void UpdateProfile(string firstName, string lastName, string email, string? phoneNumber)
+    {
+        FirstName = firstName;
+        LastName = lastName;
+        Email = email;
+        PhoneNumber = phoneNumber;
+    }
 }

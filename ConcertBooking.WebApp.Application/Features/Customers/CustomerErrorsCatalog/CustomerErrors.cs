@@ -4,6 +4,9 @@ namespace ConcertBooking.WebApp.Application.Features.Customers.CustomerErrorsCat
 
 public static class CustomerErrors
 {
-    public static Error CustomerNotCreated =>
-        Error.NotFound("Booking.CustomerNotCreated", "No customer profile was created for the current user.");
+    public static Error CustomerNotFound(Guid customerId) =>
+        Error.NotFound("Customer.NotFound", $"No customer profile was found for the current user '{customerId}'.");
+
+    public static Error NotAuthenticated =>
+        Error.Unauthorized("Customer.NotAuthenticated", "User is not authenticated.");
 }
