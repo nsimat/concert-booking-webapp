@@ -12,6 +12,7 @@ public sealed class Concert : AuditableEntity // Event
     public string Title { get; set; } = string.Empty;// Name
     public string? Description { get; set; } = string.Empty;
     public string? ImageUrl { get; set; } = string.Empty;
+    public decimal TicketPrice { get; set; }
     public ConcertStatus Status { get; set; }
     public DateTimeOffset DateTime { get; set; }
     public int AvailableSeats { get; set; } // Number of available seats for the concert. Une règle « places disponibles » doit-elle venir ici?
