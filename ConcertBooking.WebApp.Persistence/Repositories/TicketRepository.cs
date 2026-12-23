@@ -7,11 +7,17 @@ namespace ConcertBooking.WebApp.Persistence.Repositories;
 
 public class TicketRepository(ConcertBookingDbContext dbContext) : BaseRepository<Ticket>(dbContext), ITicketRepository
 {
-    public async Task<IEnumerable<int>> GetBookedTicketsForConcert(
-        Guid concertId,
+    public async Task AddTicketsAsync(Ticket ticket, string barcode, CancellationToken cancellationToken = default)
+    {
+        ticket.TicketNumber = barcode;
+        await DbContext.Tickets.AddAsync(ticket, cancellationToken);
+        await DbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<string>> GetBookedTicketsForConcert(Guid concertId,
         CancellationToken cancellationToken = default)
     {
-        List<int> bookedSeatNumbers = await DbContext.Tickets
+        List<string> bookedSeatNumbers = await DbContext.Tickets
             .Include(t => t.Booking)
             .Where(t => t.Booking.ConcertId == concertId && t.IsBooked)
             .Select(t => t.SeatNumber)
