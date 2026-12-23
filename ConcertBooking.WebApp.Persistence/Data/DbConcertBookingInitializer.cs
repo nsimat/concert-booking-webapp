@@ -65,6 +65,9 @@ public static class DbConcertBookingInitializer
                 {
                     Id = concertId1,
                     Title = "Rock Concert",
+                    Description = "An electrifying rock concert featuring The Rockers Wailer.",
+                    TicketPrice = 50.0m,
+                    Status = ConcertStatus.Scheduled,
                     DateTime = new DateTimeOffset(2027, 6, 15, 0, 0, 0, TimeSpan.Zero),
                     VenueId = venueId,
                     AvailableSeats = 1000,
@@ -74,6 +77,9 @@ public static class DbConcertBookingInitializer
                 {
                     Id = concertId2,
                     Title = "Jazz Night",
+                    Description = "A smooth jazz night with the Jazz Masters.",
+                    TicketPrice = 40.0m,
+                    Status = ConcertStatus.Scheduled,
                     DateTime = new DateTimeOffset(2027, 5, 20, 0, 0, 0, TimeSpan.Zero),
                     VenueId = venueId,
                     AvailableSeats = 500,
