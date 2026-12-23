@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ConcertBooking.WebApp.Application.Services;
 using ConcertBooking.WebApp.Infrastructure.Services;
 using ConcertBooking.WebApp.Persistence.Services;
@@ -17,7 +18,12 @@ public static class StartupExtensions
         builder.Services.AddPersistenceServices(builder.Configuration);
 
         builder.Services.AddAuthorization();
-        builder.Services.AddControllers();
+        builder.Services.AddControllers().AddJsonOptions(options =>
+        {
+            options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+            options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
 
         // 4. Add generation of OpenAPI documentation with support for JWT Bearer authentication
         builder.Services.AddOpenApi(options =>
@@ -70,7 +76,7 @@ public static class StartupExtensions
         }
         app.UseHttpsRedirection();
 
-        app.UseCors();
+        app.UseCors("FrontendPolicy");
 
         app.UseAuthentication();
         app.UseAuthorization();
