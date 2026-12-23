@@ -9,19 +9,25 @@ internal class TicketConfiguration : IEntityTypeConfiguration<Ticket>
     public void Configure(EntityTypeBuilder<Ticket> entity)
     {
         entity.ToTable("Ticket");
+
         entity.HasKey(t => t.Id);
+
         entity.Property(t => t.TicketNumber)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasColumnType("nvarchar(Max)");
+
         entity.Property(t => t.SeatNumber)
             .IsRequired()
-            .HasMaxLength(10);
+            .HasColumnType("nvarchar(Max)");
+
         entity.Property(t => t.Price)
             .IsRequired()
-            .HasColumnType("decimal(18,2)");//à revoir!!!
+            .HasColumnType("decimal(18,2)");
+
         entity.Property(t => t.IsBooked)
             .IsRequired()
             .HasDefaultValue(false);
+
         entity.Property(t => t.IsScanned)
             .IsRequired()
             .HasDefaultValue(false);
@@ -40,7 +46,5 @@ internal class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .WithMany(c => c.Tickets)
             .HasForeignKey(t => t.CustomerId)
             .OnDelete(DeleteBehavior.NoAction);
-
-        // insert seed data with HasData()
     }
 }
