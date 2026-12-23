@@ -22,9 +22,9 @@ internal class GetAvailableTicketsForConcertQueryHandler(
         }
 
         // Retrieve all available seats for the concert from the database using the provided concert ID
-        var allSeats = Enumerable.Range(1, concert.Venue.SeatCapacity).ToList();
+        var allSeats = Enumerable.Range(1, concert.Venue.SeatCapacity).Select(s => s.ToString()).ToList();
 
-        IEnumerable<int> bookedTickets = await unitOfWork
+        IEnumerable<string> bookedTickets = await unitOfWork
             .TicketRepository
             .GetBookedTicketsForConcert(concert.Id, cancellationToken);
 
