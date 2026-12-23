@@ -35,14 +35,13 @@ internal class BookTicketsCommandHandler(
             Status = BookingStatus.Pending
         };
 
-        foreach (var seat in request.SelectedSeats)
+        foreach (Ticket ticket in request.SelectedSeats
+                     .Select(seat => new Ticket
+                 {
+                     SeatNumber = seat,
+                     BookingId = booking.Id
+                 }))
         {
-            // Add each selected seat to the booking
-            var ticket = new Ticket
-            {
-                SeatNumber = seat,
-                BookingId = booking.Id
-            };
             booking.Tickets.Add(ticket);
         }
 
