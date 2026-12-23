@@ -35,7 +35,8 @@ internal class BookTicketsCommandHandler(
             Status = BookingStatus.Pending
         };
 
-        foreach (Ticket ticket in request.SelectedSeats
+        foreach (Ticket ticket in request
+                     .SelectedSeats
                      .Select(seat => new Ticket
                  {
                      SeatNumber = seat,
