@@ -34,13 +34,18 @@ internal class BookTicketsCommandHandler(
             BookingDate = dateTimeProvider.GetUtcNow(),
             Status = BookingStatus.Pending
         };
-        Result result = booking.AddTickets(request.SelectedSeats);
 
-        // 3. Save the booking to the database
-        if(!result.IsSuccess)
+        foreach (var seat in request.SelectedSeats)
         {
-            return BookingErrors.TicketsNotAvailable;
+            // Add each selected seat to the booking
+            var ticket = new Ticket
+            {
+                SeatNumber = seat,
+                BookingId = booking.Id
+            };
+            booking.Tickets.Add(ticket);
         }
+
         await unitOfWork.BookingRepository.AddAsync(booking, cancellationToken);
 
         // 4. Return the booking details as a BookingDto object wrapped in a Result

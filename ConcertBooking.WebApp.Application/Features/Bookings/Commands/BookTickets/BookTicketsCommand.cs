@@ -6,5 +6,5 @@ namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.BookTicke
 
 public sealed record BookTicketsCommand(
     Guid ConcertId,
-    List<int> SelectedSeats)
+    List<string> SelectedSeats)
     : IRequest<Result<BookingDto>>;
