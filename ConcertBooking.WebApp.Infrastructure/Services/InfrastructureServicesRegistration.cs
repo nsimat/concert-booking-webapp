@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using System.Text;
+using ConcertBooking.WebApp.Application.Contracts.Infrastructure.BarCode;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.ImageUrl;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Messaging;
+using ConcertBooking.WebApp.Infrastructure.Barcode;
 using ConcertBooking.WebApp.Infrastructure.Identity.Data;
 using ConcertBooking.WebApp.Infrastructure.Identity.Services;
 using ConcertBooking.WebApp.Infrastructure.Identity.Entities;
@@ -85,7 +87,7 @@ public static class InfrastructureServicesRegistration
         {
             options.AddPolicy("FrontendPolicy", policy =>
             {
-                policy.WithOrigins("https://localhost:4200") // Replace with your frontend application's URL
+                policy.WithOrigins("http://localhost:4200", "https://localhost:4200") // Replace with your frontend application's URL
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     .AllowCredentials(); // Allow cookies (also the HttpOnly flag) to be sent with requests
@@ -99,6 +101,7 @@ public static class InfrastructureServicesRegistration
         services.AddScoped<IJwtProvider, JwtProvider>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddTransient<IEmailService, EmailService>();
+        services.AddScoped<IBarcodeService, BarcodeService>();
         return services;
     }
 }
