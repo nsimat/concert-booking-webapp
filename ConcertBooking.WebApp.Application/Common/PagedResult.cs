@@ -11,10 +11,14 @@ namespace ConcertBooking.WebApp.Application.Common;
 public sealed class PagedResult<TResult>(List<TResult> items, int totalCount, int page, int pageSize)
 {
     public List<TResult> Items { get; } = items;
-    private int TotalCount { get; } = totalCount;
-    private int Page { get; } = page;
-    private int PageSize { get; } = pageSize;
-    private int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
-    public bool HasNextPage => Page < TotalPages;
+    public int TotalCount { get; } = totalCount;
+    public int Page { get; } = page;
+    public int PageSize { get; } = pageSize;
+
+    // Computed properties for pagination and useful for the frontend to know how many pages there are
+    // and if there are next or previous pages.
+    public int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
     public bool HasPreviousPage => Page > 1;
+    public bool HasNextPage => Page < TotalPages;
+
 }
