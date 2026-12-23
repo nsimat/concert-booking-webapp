@@ -5,7 +5,4 @@ using MediatR;
 
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.CreateBooking;
 
-public sealed class CreateBookingCommand : IRequest<Result<Guid>>
-{
-    public Guid ConcertId { get; init; }
-}
+public sealed record CreateBookingCommand(Guid ConcertId, List<string> SelectedSeats) : IRequest<Result<Guid>>;

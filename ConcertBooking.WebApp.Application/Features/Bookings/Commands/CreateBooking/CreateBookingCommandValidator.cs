@@ -9,5 +9,9 @@ internal class CreateBookingCommandValidator : AbstractValidator<CreateBookingCo
         RuleFor(b => b.ConcertId)
             .NotEmpty()
             .WithMessage("{PropertyName} is required!");
+
+        RuleFor(b => b.SelectedSeats)
+            .NotEmpty()
+            .WithMessage("{PropertyName} is required!");
     }
 }

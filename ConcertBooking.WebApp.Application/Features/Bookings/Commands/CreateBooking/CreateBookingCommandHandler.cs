@@ -1,3 +1,4 @@
+using ConcertBooking.WebApp.Application.Contracts.Infrastructure.BarCode;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Identity;
 using ConcertBooking.WebApp.Application.Contracts.Infrastructure.Messaging;
 using ConcertBooking.WebApp.Application.Contracts.Persistence;
@@ -12,8 +13,8 @@ using Microsoft.Extensions.Logging;
 namespace ConcertBooking.WebApp.Application.Features.Bookings.Commands.CreateBooking;
 
 internal sealed class CreateBookingCommandHandler(
-    IBookingRepository bookingRepository,
-    IConcertRepository concertRepository,
+    IUnitOfWork unitOfWork,
+    IBarcodeService barcodeService,
     ICustomerRepository customerRepository,
     ICurrentUserService currentUser,
     IEmailService emailService,
@@ -38,7 +39,7 @@ internal sealed class CreateBookingCommandHandler(
         }
 
         // 2. Check the Business rules: Ensure the concert exists and is not in the past
-        Concert? concert = await concertRepository.GetByIdAsync(request.ConcertId, cancellationToken);
+        Concert? concert = await unitOfWork.ConcertRepository.GetByIdAsync(request.ConcertId, cancellationToken);
         if (concert is null)
         {
             return BookingErrors.ConcertNotFound(request.ConcertId);
@@ -55,21 +56,52 @@ internal sealed class CreateBookingCommandHandler(
             return BookingErrors.ConcertAlreadyTookPlace(concert.Id);
         }
 
-        // 3. Persistence: create a new booking and save it to the database
-        var booking = new Booking
+        // 3. create a transaction to ensure that the booking and tickets are created atomically
+        await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+        try
         {
-            ConcertId = request.ConcertId,
-            CustomerId = customer.Id,
-            BookingDate = now,
-            Status = BookingStatus.Pending
-        };
-        booking = await bookingRepository.AddAsync(booking, cancellationToken);
+            // 4. Persistence: create a new booking and save it to the database
+            var booking = new Booking
+            {
+                ConcertId = request.ConcertId,
+                CustomerId = customer.Id,
+                BookingDate = now,
+                Status = BookingStatus.Pending,
+                SeatsReserved = request.SelectedSeats.Count
+            };
+            booking = await unitOfWork.BookingRepository.AddAsync(booking, cancellationToken);
 
-        // 4. Notification (using the principe of best effort: an email failure must not fail the booking creation)
-        await NotifyCustomerAsync(customer, booking, cancellationToken);
+            // 5. Create a ticket for each selected seat and save it to the database
+            foreach (var ticket in request.SelectedSeats.Select(seat => new Ticket
+                     {
+                         BookingId = booking.Id,
+                         ConcertId = request.ConcertId,
+                         CustomerId = customer.Id,
+                         SeatNumber = seat,
+                         Price = concert.TicketPrice,
+                         IsBooked = true
+                     }))
+            {
+                var ticketNumber = await barcodeService.GenerateBarcodeAsync(customer.Email, cancellationToken); // Generate a unique barcode for the ticket
+                await unitOfWork.TicketRepository.AddTicketsAsync(ticket, ticketNumber, cancellationToken);
+            }
 
-        // 5. Success: return the ID of the newly created booking
-        return booking.Id;
+            // 6. Notification (using the principe of best effort: an email failure must not fail the booking creation)
+            await NotifyCustomerAsync(customer, booking, cancellationToken);
+
+            // 7. Commit the transaction to persist the booking and tickets in the database
+            await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+            // 7. Success: return the ID of the newly created booking
+            return booking.Id;
+        }
+        catch
+        {
+            await unitOfWork.RollbackTransactionAsync(cancellationToken);
+            logger.LogWarning("Failed to create booking for concert {ConcertId}", request.ConcertId);
+            throw;
+        }
     }
 
     private async Task NotifyCustomerAsync(Customer customer, Booking booking, CancellationToken cancellationToken)
